@@ -16,11 +16,13 @@ app.use(cookieParser());
 
 app.use(
     cors({
-        origin: "http://localhost:5173",
+        origin: [
+            "http://localhost:5173",
+            "https://library-management-system-o45ydp48g-library-0d00.vercel.app"
+        ],
         credentials: true,
     })
 );
-
 //Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/book", bookManagementRoutes);
