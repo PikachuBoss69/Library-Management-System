@@ -14,15 +14,16 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-app.use(
-    cors({
-        origin: [
-            "http://localhost:5173",
-            "https://library-management-system-o45ydp48g-library-0d00.vercel.app"
-        ],
-        credentials: true,
-    })
-);
+app.use(cors({
+  origin: [
+    "http://localhost:5173",
+    "https://library-management-system-o45ydp48g-library-0d00.vercel.app",
+    "https://library-management-system-eight-green.vercel.app",
+    "https://library-management-system-als3at9f0-library-0d00.vercel.app"
+  ],
+  credentials: true,
+}));
+
 //Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/book", bookManagementRoutes);
