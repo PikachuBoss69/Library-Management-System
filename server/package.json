@@ -7,7 +7,8 @@
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "seed:admin": "tsx src/seed/admin.seed.ts"
+    "seed:admin": "tsx src/seed/admin.seed.ts",
+    "seed:books": "tsx src/seed/books.seed.ts"
   },
   "keywords": [],
   "author": "",

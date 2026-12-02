@@ -2,7 +2,7 @@ import {userModel} from "../models/users.model";
 import {StudentRegistry} from "../models/studentRegistry.model";
 import {OtpModel} from "../models/otp.model";
 import {Request, Response } from "express";
-import {generateToken, compareOtps, createUser, generatePassword, sendPasswordEmail, changepassword,verifyCredentials, verifyLibrarianOrAdminCredentials, createNewUser} from "../services/auth.service";
+import {generateToken, compareOtps, createUser, generatePassword, changepassword,verifyCredentials, verifyLibrarianOrAdminCredentials, createNewUser} from "../services/auth.service";
 import {AppError} from "../utils/AppError";
 import { StaffRegistry } from "../models/staffRegistry.model";
 
@@ -223,13 +223,7 @@ export async function changePassword(req: Request, res: Response): Promise<void>
             throw new AppError("Passwords do not match", 400);
         }
 
-        if(!newPassword || !retypePassword) {
-            throw new AppError("Password Not found", 404);
-        }
 
-        if(newPassword !== retypePassword) {    
-            throw new AppError("Passwords do not match", 400);
-        }
         const userId = req.user?._id;
         const user = await userModel.findById(userId)
                     .select("+password");
@@ -259,7 +253,7 @@ export async function changePassword(req: Request, res: Response): Promise<void>
 
 
 
-export async function registerUserLibrarianOrAdmin(req: Request, res: Response) : Promise<void> {
+export async function registerUserLibrarianOrAdmin(_req: Request, res: Response) : Promise<void> {
     try{
 
     const {employeId} = res.locals.validated.body;

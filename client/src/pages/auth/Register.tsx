@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import { register } from "../../api/auth.api";
 import { apiError } from "../../api/axios";
+import { buttonClass, inputClass } from "../../components/ui/Feedback";
 
 export default function Register() {
     const navigate = useNavigate();
@@ -11,9 +12,7 @@ export default function Register() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    async function handleSubmit(
-        event: React.SubmitEvent<HTMLFormElement>
-    ) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         setError("");
@@ -57,15 +56,11 @@ export default function Register() {
             title="Create your account"
             subtitle="Register using your university roll number"
         >
-            <form
-                className="space-y-6"
-                onSubmit={handleSubmit}
-            >
-                {/* Roll Number */}
+            <form className="space-y-5" onSubmit={handleSubmit}>
                 <div>
                     <label
                         htmlFor="rollNumber"
-                        className="block text-sm font-medium text-gray-700 mb-2"
+                        className="block text-sm font-medium text-[#3B362E] mb-1.5"
                     >
                         Roll Number
                     </label>
@@ -75,44 +70,36 @@ export default function Register() {
                         name="rollNumber"
                         type="text"
                         value={rollNumber}
-                        onChange={(event) =>
-                            setRollNumber(event.target.value)
-                        }
-                        placeholder="Enter your roll number"
+                        onChange={(event) => setRollNumber(event.target.value)}
+                        placeholder="Enter your university roll number"
                         disabled={loading}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                        className={inputClass}
                     />
 
-                    <p className="mt-2 text-sm text-gray-500">
+                    <p className="mt-2 text-xs text-[#787064]">
                         Use the roll number registered with the university.
                     </p>
 
                     {error && (
-                        <p className="mt-2 text-sm text-red-600">
-                            {error}
-                        </p>
+                        <p className="mt-2 text-sm text-red-600">{error}</p>
                     )}
                 </div>
 
-                {/* Submit */}
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 px-4 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={`${buttonClass} w-full py-3`}
                 >
                     {loading ? "Checking..." : "Continue"}
                 </button>
             </form>
 
-            {/* Login */}
-            <div className="mt-6 text-center text-sm text-gray-500">
+            <div className="mt-6 text-center text-sm text-[#6E675C]">
                 Already have an account?{" "}
-
                 <button
                     type="button"
-                    className="font-medium text-slate-900 hover:underline"
-
-                    onClick={()=> navigate("/login")}
+                    className="font-semibold text-[#112925] hover:underline cursor-pointer"
+                    onClick={() => navigate("/login")}
                 >
                     Sign in
                 </button>

@@ -22,7 +22,7 @@
     "noFallthroughCasesInSwitch": false,
     "allowUnreachableCode": false,
     "noUncheckedIndexedAccess": false,
-    "skipLibCheck": false,
+    "skipLibCheck": true,
     "noPropertyAccessFromIndexSignature": false,
     "erasableSyntaxOnly": false,
      "noImplicitOverride": false,

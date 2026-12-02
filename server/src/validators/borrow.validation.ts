@@ -9,11 +9,9 @@ export const paginationSchema = z.object({
     limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
-
 export const borrowBookSchema = z.object({
     body: z.object({
-        userId: z.coerce.string(),
-
+        userId: z.coerce.string().trim().min(1, "User ID is required"),
         copyId: objectId,
     }),
 });
@@ -24,13 +22,11 @@ export const returnBookSchema = z.object({
     }),
 });
 
-
 export const reportLostBookSchema = z.object({
     body: z.object({
         copyId: objectId,
     }),
 });
-
 
 export const getBorrowRecordSchema = z.object({
     params: z.object({
@@ -38,29 +34,22 @@ export const getBorrowRecordSchema = z.object({
     }),
 });
 
-
 export const getAllBorrowedBooksSchema = z.object({
-    query :
-    paginationSchema.extend({
-        userId: z.coerce.string().optional(),
+    query: paginationSchema.extend({
+        userId: z.coerce.string().trim().optional(),
         copyId: objectId.optional(),
         status: z.enum(["issued", "returned", "lost"]).optional(),
         from: z.coerce.date().optional(),
         to: z.coerce.date().optional(),
-    })
-    
-})
-
-
+    }),
+});
 
 export const getOverdueBooksSchema = z.object({
-    query :
-    paginationSchema.extend({
-        userId: z.coerce.string().optional(),
+    query: paginationSchema.extend({
+        userId: z.coerce.string().trim().optional(),
         copyId: objectId.optional(),
-        status: z.enum(["issued", "returned", "lost"]),
+        status: z.enum(["issued", "returned", "lost"]).optional(),
         from: z.coerce.date().optional(),
         to: z.coerce.date().optional(),
-    })
-    
-})
+    }),
+});

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import StatCard from "../../components/student/StatCard";
+import BookCover from "../../components/ui/BookCover";
 import {
     getAdminDashboard,
     type AdminDashboardData,
 } from "../../api/dashboard.api";
 import { apiError } from "../../api/axios";
-import { ErrorBlock, LoadingBlock } from "../../components/ui/Feedback";
+import { ErrorBlock, LoadingBlock, buttonClass, secondaryButtonClass } from "../../components/ui/Feedback";
 
 export default function AdminDashboard() {
     const [dashboard, setDashboard] = useState<AdminDashboardData | null>(null);
@@ -43,9 +44,13 @@ export default function AdminDashboard() {
     return (
         <div className="max-w-7xl mx-auto space-y-8">
             <section>
-                <p className="text-sm text-gray-500">Admin Portal</p>
-                <h1 className="mt-1 text-2xl font-semibold text-gray-900">Library overview</h1>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#C26D2D]">
+                    Admin Portal
+                </p>
+                <h1 className="mt-1 font-display text-3xl font-semibold text-[#1A1917]">
+                    Library overview
+                </h1>
+                <p className="mt-1 text-sm text-[#6E675C]">
                     Catalogue, circulation, fines, and staff accounts.
                 </p>
             </section>
@@ -66,24 +71,41 @@ export default function AdminDashboard() {
             </section>
 
             <section>
-                <h2 className="text-lg font-semibold text-gray-900">Latest arrivals</h2>
+                <h2 className="font-display text-xl font-semibold text-[#1A1917]">
+                    Latest arrivals
+                </h2>
                 {dashboard.latestArrivals.length === 0 ? (
-                    <div className="mt-4 bg-white border border-gray-200 rounded-xl p-8 text-center text-gray-600">
+                    <div className="mt-4 bg-white border border-[#E7E1D5] rounded-2xl p-8 text-center text-[#6E675C]">
                         No books have been added yet.
                     </div>
                 ) : (
-                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                         {dashboard.latestArrivals.map((book) => (
                             <Link
                                 key={book.bookId}
                                 to={`/admin/books/${book.bookId}`}
-                                className="bg-white border border-gray-200 rounded-xl p-4 hover:border-gray-300"
+                                className="group bg-white border border-[#E7E1D5] rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition"
                             >
-                                <p className="font-medium text-gray-900">{book.title}</p>
-                                <p className="mt-1 text-sm text-gray-500">{book.author}</p>
-                                <p className="mt-3 text-xs text-gray-500">
-                                    {book.availableCopies} available · {book.language}
-                                </p>
+                                <BookCover
+                                    title={book.title}
+                                    author={book.author}
+                                    isbn={book.isbn}
+                                    category={book.category}
+                                    coverImage={book.coverImage}
+                                    className="h-44 w-full"
+                                    compact
+                                />
+                                <div className="p-3.5">
+                                    <p className="font-display font-semibold text-sm text-[#1A1917] line-clamp-1">
+                                        {book.title}
+                                    </p>
+                                    <p className="mt-0.5 text-xs text-[#6E675C] line-clamp-1">
+                                        {book.author}
+                                    </p>
+                                    <p className="mt-2 text-[11px] text-[#8E8678]">
+                                        {book.availableCopies} available · {book.language}
+                                    </p>
+                                </div>
                             </Link>
                         ))}
                     </div>
@@ -91,13 +113,13 @@ export default function AdminDashboard() {
             </section>
 
             <section className="flex flex-wrap gap-3">
-                <Link to="/admin/books" className="px-4 py-2.5 bg-slate-900 text-white text-sm rounded-lg">
+                <Link to="/admin/books" className={buttonClass}>
                     Manage books
                 </Link>
-                <Link to="/admin/staff" className="px-4 py-2.5 bg-white border border-gray-200 text-sm rounded-lg">
+                <Link to="/admin/staff" className={secondaryButtonClass}>
                     Register staff
                 </Link>
-                <Link to="/admin/fines" className="px-4 py-2.5 bg-white border border-gray-200 text-sm rounded-lg">
+                <Link to="/admin/fines" className={secondaryButtonClass}>
                     Review fines
                 </Link>
             </section>

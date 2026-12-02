@@ -21,7 +21,7 @@ export async function getStudentDashboard(req : Request, res : Response, next : 
     }
 }
 
-export async function getLibrarianDashboard(req : Request, res : Response, next : NextFunction): Promise<void> {
+export async function getLibrarianDashboard(_req : Request, res : Response, next : NextFunction): Promise<void> {
     try{
         const dashboard =
         await dashboardService
@@ -37,7 +37,7 @@ export async function getLibrarianDashboard(req : Request, res : Response, next 
         next(error);
     }
 }
-export async function getAdminDashboard(req : Request, res : Response, next : NextFunction): Promise<void> {
+export async function getAdminDashboard(_req : Request, res : Response, next : NextFunction): Promise<void> {
     try{
         
         const dashboard =

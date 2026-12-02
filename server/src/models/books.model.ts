@@ -1,6 +1,5 @@
 import { Schema, model } from "mongoose";
 
-
 export interface IBook {
     title: string;
     author: string;
@@ -9,6 +8,7 @@ export interface IBook {
     publicationYear: Date;
     language: string;
     description: string;
+    coverImage?: string;
     totalCopies: number;
     availableCopies: number;
 }
@@ -46,6 +46,11 @@ const bookSchema = new Schema<IBook>(
             trim: true,
         },
         description: {
+            type: String,
+            default: "",
+            trim: true,
+        },
+        coverImage: {
             type: String,
             default: "",
             trim: true,

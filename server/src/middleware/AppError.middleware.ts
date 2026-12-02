@@ -3,9 +3,9 @@ import { MongoServerError } from "mongodb";
 
 export function errorHandler(
     err: any,
-    req: Request,
+    _req: Request,
     res: Response,
-    next: NextFunction
+    _next: NextFunction
 ) {
     if (err instanceof MongoServerError && err.code === 11000) {
 

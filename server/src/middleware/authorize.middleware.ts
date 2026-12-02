@@ -5,7 +5,7 @@ import { IUser } from "../models/users.model";
 export function authorizeMiddleware(...allowedRoles: IUser["role"][]) {
     return async (
         req: Request,
-        res: Response,
+        _res: Response,
         next: NextFunction
     ): Promise<void> => {
         try {

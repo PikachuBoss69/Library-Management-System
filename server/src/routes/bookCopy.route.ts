@@ -6,7 +6,7 @@ import * as bookCopyValidation from "../validators/bookCopy.validation";
 import { authMiddleware } from "../middleware/auth.middleware";
 import { authorizeMiddleware } from "../middleware/authorize.middleware";
 import { Roles } from "../constants/roles";
-import {validate} from "../middleware/ValidateRequest.middleware";
+import { validate } from "../middleware/ValidateRequest.middleware";
 
 const router = express.Router();
 
@@ -15,16 +15,22 @@ router.post(
     authMiddleware,
     authorizeMiddleware(Roles.ADMIN, Roles.LIBRARIAN),
     validate(bookCopyValidation.addBulkCopiesSchema),
-    bookCopyController.addBulkCopies 
+    bookCopyController.addBulkCopies
 );
-
 
 router.post(
     "/copies",
     authMiddleware,
     authorizeMiddleware(Roles.ADMIN, Roles.LIBRARIAN),
     validate(bookCopyValidation.bookCopySchema),
-    bookCopyController.addBookCopies 
+    bookCopyController.addBookCopies
+);
+
+router.get(
+    "/book/:bookId",
+    authMiddleware,
+    validate(bookCopyValidation.getBookCopiesSchema),
+    bookCopyController.getCopiesByBookId
 );
 
 router.get(
@@ -32,8 +38,9 @@ router.get(
     authMiddleware,
     authorizeMiddleware(Roles.ADMIN, Roles.LIBRARIAN),
     validate(bookCopyValidation.getBookCopySchema),
-    bookCopyController.getBookCopyDetails 
+    bookCopyController.getBookCopyDetails
 );
+
 router.patch(
     "/copies/update/:copyId",
     authMiddleware,
@@ -42,14 +49,12 @@ router.patch(
     bookCopyController.updateBookCopy
 );
 
-
 router.delete(
     "/copies/delete/:copyId",
     authMiddleware,
     authorizeMiddleware(Roles.ADMIN, Roles.LIBRARIAN),
     validate(bookCopyValidation.deleteBookCopySchema),
-    bookCopyController.deleteBookCopy 
+    bookCopyController.deleteBookCopy
 );
-
 
 export default router;

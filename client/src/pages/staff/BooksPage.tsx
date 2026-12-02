@@ -4,18 +4,19 @@ import {
     createBook,
     deleteBook,
     getAllBooks,
+    seedBooksCatalog,
     updateBook,
     type Book,
 } from "../../api/book.api";
 import { apiError } from "../../api/axios";
 import {
-    ErrorBlock,
     LoadingBlock,
     Notice,
     buttonClass,
     inputClass,
     secondaryButtonClass,
 } from "../../components/ui/Feedback";
+import BookCover from "../../components/ui/BookCover";
 
 const emptyForm = {
     title: "",
@@ -25,6 +26,7 @@ const emptyForm = {
     year: "",
     language: "",
     description: "",
+    coverImage: "",
     totalCopies: "0",
 };
 
@@ -39,6 +41,7 @@ export default function BooksPage() {
     const [form, setForm] = useState(emptyForm);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [seeding, setSeeding] = useState(false);
 
     async function load(nextPage = page, nextSearch = search) {
         try {
@@ -77,8 +80,25 @@ export default function BooksPage() {
             year: String(new Date(book.publicationYear).getFullYear()),
             language: book.language,
             description: book.description || "",
+            coverImage: book.coverImage || "",
             totalCopies: String(book.totalCopies),
         });
+    }
+
+    async function handleSeed() {
+        setSeeding(true);
+        setError("");
+        setNotice("");
+        try {
+            const result = await seedBooksCatalog();
+            setNotice(result.message);
+            await load(1, search);
+            setPage(1);
+        } catch (caught) {
+            setError(apiError(caught, "Unable to seed sample books."));
+        } finally {
+            setSeeding(false);
+        }
     }
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -105,6 +125,7 @@ export default function BooksPage() {
             publicationYear: `${year}-01-01`,
             language: form.language.trim(),
             description: form.description.trim(),
+            ...(form.coverImage.trim() ? { coverImage: form.coverImage.trim() } : {}),
         };
 
         setSaving(true);
@@ -144,25 +165,44 @@ export default function BooksPage() {
 
     return (
         <div className="max-w-7xl mx-auto space-y-8">
-            <section>
-                <p className="text-sm text-gray-500">Catalogue</p>
-                <h1 className="mt-1 text-2xl font-semibold text-gray-900">Books</h1>
-                <p className="mt-1 text-sm text-gray-500">
-                    Librarians and admins can add, edit, and delete titles. Students can only browse them.
-                </p>
+            <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#C26D2D]">
+                        Catalogue
+                    </p>
+                    <h1 className="mt-1 font-display text-3xl font-semibold text-[#1A1917]">
+                        Books
+                    </h1>
+                    <p className="mt-1 text-sm text-[#6E675C]">
+                        Add, edit, and manage library titles. Cover previews auto-fetch by ISBN if no URL is provided.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    className={secondaryButtonClass}
+                    disabled={seeding}
+                    onClick={handleSeed}
+                >
+                    {seeding ? "Seeding..." : "Populate sample catalog"}
+                </button>
             </section>
 
-            <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
-                <h2 className="font-medium text-gray-900">
+            <form
+                onSubmit={handleSubmit}
+                className="bg-white border border-[#E7E1D5] rounded-2xl p-6 space-y-4 shadow-xs"
+            >
+                <h2 className="font-display text-lg font-semibold text-[#1A1917]">
                     {editingId ? "Edit book" : "Add a book"}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <input className={inputClass} placeholder="Title" value={form.title} onChange={(event) => updateField("title", event.target.value)} required />
                     <input className={inputClass} placeholder="Author" value={form.author} onChange={(event) => updateField("author", event.target.value)} required />
-                    <input className={inputClass} placeholder="ISBN" value={form.isbn} onChange={(event) => updateField("isbn", event.target.value)} required />
-                    <input className={inputClass} placeholder="Category" value={form.category} onChange={(event) => updateField("category", event.target.value)} required />
-                    <input className={inputClass} placeholder="Publication year" value={form.year} onChange={(event) => updateField("year", event.target.value)} required />
-                    <input className={inputClass} placeholder="Language" value={form.language} onChange={(event) => updateField("language", event.target.value)} required />
+                    <input className={inputClass} placeholder="ISBN (10 or 13 digits)" value={form.isbn} onChange={(event) => updateField("isbn", event.target.value)} required />
+                    <input className={inputClass} placeholder="Category (e.g. Programming)" value={form.category} onChange={(event) => updateField("category", event.target.value)} required />
+                    <input className={inputClass} placeholder="Publication year (e.g. 2022)" value={form.year} onChange={(event) => updateField("year", event.target.value)} required />
+                    <input className={inputClass} placeholder="Language (e.g. English)" value={form.language} onChange={(event) => updateField("language", event.target.value)} required />
+                    <input className={inputClass} placeholder="Cover thumbnail URL (optional)" value={form.coverImage} onChange={(event) => updateField("coverImage", event.target.value)} />
                     {!editingId && (
                         <input className={inputClass} type="number" min={0} placeholder="Starting copy count" value={form.totalCopies} onChange={(event) => updateField("totalCopies", event.target.value)} />
                     )}
@@ -205,35 +245,50 @@ export default function BooksPage() {
             {loading ? (
                 <LoadingBlock label="Loading books..." />
             ) : books.length === 0 ? (
-                <div className="bg-white border border-gray-200 rounded-xl p-8 text-center text-gray-600">
+                <div className="bg-white border border-[#E7E1D5] rounded-2xl p-8 text-center text-[#6E675C]">
                     No books match this search.
                 </div>
             ) : (
-                <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+                <div className="bg-white border border-[#E7E1D5] rounded-2xl overflow-x-auto shadow-xs">
                     <table className="w-full text-sm">
-                        <thead className="text-left text-gray-500 border-b border-gray-100">
+                        <thead className="text-left text-xs uppercase tracking-wider text-[#787064] bg-[#FAF8F4] border-b border-[#E7E1D5]">
                             <tr>
-                                <th className="px-4 py-3 font-medium">Title</th>
-                                <th className="px-4 py-3 font-medium">ISBN</th>
-                                <th className="px-4 py-3 font-medium">Available</th>
-                                <th className="px-4 py-3 font-medium" />
+                                <th className="px-4 py-3 font-semibold">Book</th>
+                                <th className="px-4 py-3 font-semibold">ISBN</th>
+                                <th className="px-4 py-3 font-semibold">Available</th>
+                                <th className="px-4 py-3 font-semibold" />
                             </tr>
                         </thead>
                         <tbody>
                             {books.map((book) => (
-                                <tr key={book._id} className="border-b border-gray-50">
+                                <tr key={book._id} className="border-b border-[#F4EFE4] last:border-b-0">
                                     <td className="px-4 py-3">
-                                        <p className="font-medium text-gray-900">{book.title}</p>
-                                        <p className="text-gray-500">{book.author} · {book.category}</p>
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-14 rounded-md overflow-hidden shrink-0 border border-[#E7E1D5]">
+                                                <BookCover
+                                                    title={book.title}
+                                                    author={book.author}
+                                                    isbn={book.isbn}
+                                                    category={book.category}
+                                                    coverImage={book.coverImage}
+                                                    className="w-full h-full"
+                                                    compact
+                                                />
+                                            </div>
+                                            <div>
+                                                <p className="font-medium text-[#1A1917]">{book.title}</p>
+                                                <p className="text-xs text-[#6E675C]">{book.author} · {book.category}</p>
+                                            </div>
+                                        </div>
                                     </td>
-                                    <td className="px-4 py-3 text-gray-700">{book.isbn}</td>
-                                    <td className="px-4 py-3 text-gray-700">
+                                    <td className="px-4 py-3 text-[#4A443B] font-mono text-xs">{book.isbn}</td>
+                                    <td className="px-4 py-3 text-[#4A443B]">
                                         {book.availableCopies} / {book.totalCopies}
                                     </td>
                                     <td className="px-4 py-3 text-right space-x-3 whitespace-nowrap">
-                                        <Link to={`${book._id}`} className="text-slate-900 font-medium">View</Link>
-                                        <button type="button" className="text-slate-900 font-medium" onClick={() => beginEdit(book)}>Edit</button>
-                                        <button type="button" className="text-red-700 font-medium" onClick={() => handleDelete(book)}>Delete</button>
+                                        <Link to={`${book._id}`} className="text-[#112925] font-semibold hover:underline">View</Link>
+                                        <button type="button" className="text-[#C26D2D] font-semibold hover:underline cursor-pointer" onClick={() => beginEdit(book)}>Edit</button>
+                                        <button type="button" className="text-red-700 font-semibold hover:underline cursor-pointer" onClick={() => handleDelete(book)}>Delete</button>
                                     </td>
                                 </tr>
                             ))}
@@ -242,7 +297,7 @@ export default function BooksPage() {
                 </div>
             )}
 
-            <div className="flex items-center justify-between text-sm text-gray-500">
+            <div className="flex items-center justify-between text-sm text-[#6E675C]">
                 <span>Page {page} of {pages}</span>
                 <div className="flex gap-2">
                     <button type="button" className={secondaryButtonClass} disabled={page <= 1} onClick={() => { setPage(page - 1); load(page - 1, search); }}>Previous</button>

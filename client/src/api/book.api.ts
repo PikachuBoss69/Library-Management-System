@@ -9,6 +9,7 @@ export interface Book {
     publicationYear: string;
     language: string;
     description?: string;
+    coverImage?: string;
     totalCopies: number;
     availableCopies: number;
 }
@@ -40,6 +41,7 @@ export interface BookInput {
     publicationYear: string;
     language: string;
     description?: string;
+    coverImage?: string;
     totalCopies: number;
 }
 
@@ -86,5 +88,18 @@ export async function deleteBook(
     bookId: string
 ): Promise<{ success: boolean; message: string }> {
     const response = await api.delete(`/book/${bookId}`);
+    return response.data;
+}
+
+export async function seedBooksCatalog(): Promise<{
+    success: boolean;
+    message: string;
+    data: {
+        insertedBooks: number;
+        insertedCopies: number;
+        skippedBooks: number;
+    };
+}> {
+    const response = await api.post("/book/seed");
     return response.data;
 }

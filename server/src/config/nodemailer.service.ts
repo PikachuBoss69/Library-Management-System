@@ -22,7 +22,7 @@ const transporter = createTransport({
 });
 
 // Verify the connection configuration
-transporter.verify((error: Error | null, success: boolean) => {
+transporter.verify((error: Error | null, _success: boolean) => {
   if (error) {
     //Instead of throwing error we use console.error because this callback executes asynchronously during application startup. Throwing here can crash your Node.js process unexpectedly.
     console.error("Email server verification failed:", error);
@@ -35,7 +35,7 @@ transporter.verify((error: Error | null, success: boolean) => {
 
 const sendEmail = async (to: string, subject: string, text: string, html: string) => {
   try {
-    const info = await transporter.sendMail({
+    await transporter.sendMail({
       from: `"Central Library" <${bank_email}>`, // sender address
       to, // list of receivers
       subject, // Subject line

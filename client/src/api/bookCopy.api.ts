@@ -27,6 +27,15 @@ export async function addBookCopy(input: CopyInput): Promise<{
     return response.data;
 }
 
+export async function getCopiesByBook(bookId: string): Promise<{
+    success: boolean;
+    message: string;
+    data: BookCopy[];
+}> {
+    const response = await api.get(`/bookCopy/book/${bookId}`);
+    return response.data;
+}
+
 export async function getBookCopy(copyId: string): Promise<{
     success: boolean;
     message: string;

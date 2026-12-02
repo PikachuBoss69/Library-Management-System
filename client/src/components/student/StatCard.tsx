@@ -10,20 +10,18 @@ export default function StatCard({
     description,
 }: StatCardProps) {
     return (
-        <div className="bg-white border border-gray-200 rounded-xl p-5">
-
-            <p className="text-sm text-gray-500">
+        <div className="bg-white border border-[#E7E1D5] rounded-2xl p-5 shadow-xs hover:border-[#D5CBB8] transition">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#787064]">
                 {title}
             </p>
 
-            <p className="mt-2 text-3xl font-semibold text-gray-900">
+            <p className="mt-2 font-display text-3xl font-semibold text-[#1A1917]">
                 {value}
             </p>
 
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1.5 text-xs text-[#6E675C]">
                 {description}
             </p>
-
         </div>
     );
 }

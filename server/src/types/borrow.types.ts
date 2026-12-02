@@ -1,5 +1,5 @@
-import { IBorrow } from "@/models/Borrow.model";
-import { HydratedDocument, Types } from "mongoose";
+import { IBorrow } from "../models/Borrow.model";
+import { HydratedDocument } from "mongoose";
 import { PopulatedBookCopy } from "./bookCopy.types";
 
 export interface BorrowQuery {
@@ -19,7 +19,7 @@ export interface BorrowFilter {
     dueDate?: {
         $lt?: Date;
     };
-    borrowDate?: {
+    issueDate?: {
         $gte?: Date;
         $lte?: Date;
     };
@@ -28,8 +28,8 @@ export interface BorrowFilter {
 export interface PopulatedUser {
     userId: string;
     name: string;
-    rollNumber? : string;
-    employeId? : string;
+    rollNumber?: string;
+    employeId?: string;
 }
 
 export type PopulatedBorrow = Omit<HydratedDocument<IBorrow>, "copyId" | "userId"> & {

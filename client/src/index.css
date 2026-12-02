@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+@layer base {
+    :root {
+        --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-display: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: #f8f5ee;
+        color: #1a1917;
+    }
+}
+
+.font-display {
+    font-family: var(--font-display);
+}
+
 @keyframes run {
     0% {
         left: -15%;

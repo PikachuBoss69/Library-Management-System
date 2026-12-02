@@ -6,7 +6,7 @@ import {
     type LibrarianDashboardData,
 } from "../../api/dashboard.api";
 import { apiError } from "../../api/axios";
-import { ErrorBlock, LoadingBlock } from "../../components/ui/Feedback";
+import { ErrorBlock, LoadingBlock, buttonClass, secondaryButtonClass } from "../../components/ui/Feedback";
 import { formatDate } from "../../lib/format";
 
 export default function LibrarianDashboard() {
@@ -44,9 +44,13 @@ export default function LibrarianDashboard() {
     return (
         <div className="max-w-7xl mx-auto space-y-8">
             <section>
-                <p className="text-sm text-gray-500">Librarian Portal</p>
-                <h1 className="mt-1 text-2xl font-semibold text-gray-900">Circulation desk</h1>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#C26D2D]">
+                    Librarian Portal
+                </p>
+                <h1 className="mt-1 font-display text-3xl font-semibold text-[#1A1917]">
+                    Circulation desk
+                </h1>
+                <p className="mt-1 text-sm text-[#6E675C]">
                     Issue books, take returns, and watch overdue copies.
                 </p>
             </section>
@@ -75,11 +79,11 @@ export default function LibrarianDashboard() {
                 />
             </section>
 
-            <section className="flex gap-3">
-                <Link to="/librarian/circulation" className="px-4 py-2.5 bg-slate-900 text-white text-sm rounded-lg">
+            <section className="flex flex-wrap gap-3">
+                <Link to="/librarian/circulation" className={buttonClass}>
                     Issue or return
                 </Link>
-                <Link to="/librarian/overdue" className="px-4 py-2.5 bg-white border border-gray-200 text-sm rounded-lg">
+                <Link to="/librarian/overdue" className={secondaryButtonClass}>
                     Review overdue
                 </Link>
             </section>
@@ -98,25 +102,27 @@ function BorrowList({
 }) {
     return (
         <div>
-            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+            <h2 className="font-display text-xl font-semibold text-[#1A1917]">{title}</h2>
             {rows.length === 0 ? (
-                <div className="mt-4 bg-white border border-gray-200 rounded-xl p-8 text-center text-gray-600">
+                <div className="mt-4 bg-white border border-[#E7E1D5] rounded-2xl p-8 text-center text-[#6E675C]">
                     {empty}
                 </div>
             ) : (
                 <div className="mt-4 space-y-3">
                     {rows.map((row) => (
-                        <div key={row.borrowId} className="bg-white border border-gray-200 rounded-xl p-4">
+                        <div key={row.borrowId} className="bg-white border border-[#E7E1D5] rounded-2xl p-4 shadow-xs">
                             <div className="flex items-start justify-between gap-3">
                                 <div>
-                                    <p className="font-medium text-gray-900">{row.title}</p>
-                                    <p className="text-sm text-gray-500">{row.author}</p>
-                                    <p className="mt-2 text-xs text-gray-500">
+                                    <p className="font-medium text-[#1A1917]">{row.title}</p>
+                                    <p className="text-sm text-[#6E675C]">{row.author}</p>
+                                    <p className="mt-2 text-xs text-[#8E8678]">
                                         {row.userName || row.userId}
                                         {row.rollNumber ? ` · ${row.rollNumber}` : ""}
                                     </p>
                                 </div>
-                                <p className="text-sm text-gray-600">Due {formatDate(row.dueDate)}</p>
+                                <p className="text-xs font-medium text-[#C26D2D] shrink-0">
+                                    Due {formatDate(row.dueDate)}
+                                </p>
                             </div>
                         </div>
                     ))}

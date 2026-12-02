@@ -1,8 +1,9 @@
 import { IBook } from "../models/books.model";
-import { Types} from "mongoose"
+import { Types } from "mongoose";
+
 export type BookParams = {
     bookId: string;
-}
+};
 
 export interface BookQuery {
     page?: string;
@@ -19,14 +20,15 @@ export interface GetAllBooksResponse {
 }
 
 export interface BookBodyParams {
-    title? : string;
-    author? : string;
-    isbn? : string;
-    category? : string;
-    publicationYear? : Date;
-    language? : string;
-    description? : string;
-    totalCopies? : number;
+    title?: string;
+    author?: string;
+    isbn?: string;
+    category?: string;
+    publicationYear?: Date;
+    language?: string;
+    description?: string;
+    coverImage?: string;
+    totalCopies?: number;
 }
 
 export interface PopulatedBook {

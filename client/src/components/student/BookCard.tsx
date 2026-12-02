@@ -1,15 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { Book } from "../../api/book.api";
 import { useAuth } from "../../auth/AuthContext";
+import BookCover from "../ui/BookCover";
 
 interface BookCardProps {
     book: Book;
 }
 
-export default function BookCard({
-    book,
-}: BookCardProps) {
-
+export default function BookCard({ book }: BookCardProps) {
     const navigate = useNavigate();
     const { user } = useAuth();
 
@@ -21,225 +19,66 @@ export default function BookCard({
                 ? "/librarian"
                 : "/student";
 
+    const year = new Date(book.publicationYear).getFullYear();
+
     const handleViewDetails = () => {
         navigate(`${base}/books/${book._id}`);
     };
 
     return (
-        <div className="
-            h-full
-            bg-white
-            border
-            border-gray-200
-            rounded-xl
-            overflow-hidden
-            hover:shadow-md
-            transition
-            flex
-            flex-col
-        ">
+        <article
+            onClick={handleViewDetails}
+            className="group h-full bg-white border border-[#E7E1D5] rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-0.5 hover:border-[#D5CBB8] transition-all duration-200 flex flex-col cursor-pointer"
+        >
+            {/* Book Cover Thumbnail */}
+            <div className="relative h-56 shrink-0 overflow-hidden bg-[#EFECE4]">
+                <BookCover
+                    title={book.title}
+                    author={book.author}
+                    isbn={book.isbn}
+                    category={book.category}
+                    coverImage={book.coverImage}
+                    className="h-full w-full"
+                    compact
+                />
 
-            {/* Book Cover */}
-            <div className="
-                h-48
-                shrink-0
-                bg-gray-100
-                flex
-                items-center
-                justify-center
-            ">
-                <span className="text-4xl">
-                    📖
+                <span
+                    className={`absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm backdrop-blur-sm ${
+                        isAvailable
+                            ? "bg-emerald-900/85 text-emerald-50"
+                            : "bg-red-900/85 text-red-50"
+                    }`}
+                >
+                    {isAvailable
+                        ? `${book.availableCopies} available`
+                        : "Checked out"}
                 </span>
             </div>
 
-
             {/* Book Information */}
-            <div className="
-                p-5
-                flex
-                flex-col
-                flex-1
-            ">
-
-                {/* Title + Availability */}
-                <div className="flex items-start justify-between gap-3">
-
-                    <div className="min-w-0 flex-1">
-
-                        {/* Title */}
-                        <h3 className="
-                            h-12
-                            font-semibold
-                            text-gray-900
-                            line-clamp-2
-                        ">
-                            {book.title}
-                        </h3>
-
-                        {/* Author */}
-                        <p className="
-                            h-12
-                            mt-1
-                            text-sm
-                            text-gray-500
-                            line-clamp-3
-                        ">
-                            {book.author}
-                        </p>
-
-                    </div>
-
-
-                    {/* Availability */}
-                    <span
-                        className={`
-                            shrink-0
-                            px-2.5
-                            py-1
-                            rounded-full
-                            text-xs
-                            font-medium
-                            ${
-                                isAvailable
-                                    ? "bg-green-50 text-green-700"
-                                    : "bg-red-50 text-red-700"
-                            }
-                        `}
-                    >
-                        {isAvailable
-                            ? "Available"
-                            : "Unavailable"}
-                    </span>
-
+            <div className="p-4 flex flex-col flex-1">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#C26D2D]">
+                    <span className="truncate">{book.category}</span>
+                    {!Number.isNaN(year) && (
+                        <span className="text-[#8E8678] font-medium shrink-0">{year}</span>
+                    )}
                 </div>
 
+                <h3 className="mt-1.5 font-display text-base font-semibold text-[#1A1917] line-clamp-2 leading-snug group-hover:text-[#112925]">
+                    {book.title}
+                </h3>
 
-                {/* Category */}
-                <div className="
-                    h-10
-                    mt-3
-                    flex
-                    items-start
-                ">
-                    <span className="
-                        inline-block
-                        px-2.5
-                        py-1
-                        bg-gray-100
-                        text-gray-600
-                        rounded-md
-                        text-xs
-                    ">
-                        {book.category}
+                <p className="mt-1 text-xs text-[#6E675C] line-clamp-1">
+                    {book.author}
+                </p>
+
+                <div className="mt-auto pt-3.5 mt-3 border-t border-[#F0EAE0] flex items-center justify-between text-xs text-[#787064]">
+                    <span>{book.language}</span>
+                    <span>
+                        {book.availableCopies} / {book.totalCopies} copies
                     </span>
                 </div>
-
-
-                {/* Details */}
-                <div className="
-                    h-32
-                    mt-2
-                    pt-4
-                    border-t
-                    border-gray-100
-                    space-y-2
-                ">
-
-                    {/* ISBN */}
-                    <div className="
-                        flex
-                        justify-between
-                        gap-3
-                        text-sm
-                    ">
-                        <span className="text-gray-400">
-                            ISBN
-                        </span>
-
-                        <span className="
-                            text-gray-700
-                            truncate
-                        ">
-                            {book.isbn}
-                        </span>
-                    </div>
-
-
-                    {/* Language */}
-                    <div className="
-                        flex
-                        justify-between
-                        text-sm
-                    ">
-                        <span className="text-gray-400">
-                            Language
-                        </span>
-
-                        <span className="text-gray-700">
-                            {book.language}
-                        </span>
-                    </div>
-
-
-                    {/* Published */}
-                    <div className="
-                        flex
-                        justify-between
-                        text-sm
-                    ">
-                        <span className="text-gray-400">
-                            Published
-                        </span>
-
-                        <span className="text-gray-700">
-                            {new Date(
-                                book.publicationYear
-                            ).getFullYear()}
-                        </span>
-                    </div>
-
-
-                    {/* Copies */}
-                    <div className="
-                        flex
-                        justify-between
-                        text-sm
-                    ">
-                        <span className="text-gray-400">
-                            Copies
-                        </span>
-
-                        <span className="text-gray-700">
-                            {book.availableCopies} / {book.totalCopies}
-                        </span>
-                    </div>
-
-                </div>
-
-
-                {/* View Details Button */}
-                <button
-                    type="button"
-                    onClick={handleViewDetails}
-                    className="
-                        mt-auto
-                        w-full
-                        py-2.5
-                        rounded-lg
-                        bg-slate-900
-                        text-white
-                        text-sm
-                        font-medium
-                        hover:bg-slate-800
-                        transition
-                    "
-                >
-                    View Details
-                </button>
-
             </div>
-
-        </div>
+        </article>
     );
 }

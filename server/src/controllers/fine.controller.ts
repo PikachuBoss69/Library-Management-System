@@ -3,13 +3,12 @@ import * as fineService from "../services/fine.service";
 import { AppError } from "../utils/AppError";
 
 export async function getFineByBorrowId(
-    req: Request,
+    _req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> {
     try {
         const { borrowId } = res.locals.validated.params;
-
         const fine = await fineService.get_FineByBorrowId(borrowId);
 
         res.status(200).json({
@@ -22,13 +21,12 @@ export async function getFineByBorrowId(
 }
 
 export async function getAllPendingFines(
-    req: Request,
+    _req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> {
     try {
         const query = res.locals.validated.query;
-
         const fines = await fineService.get_AllPendingFines(query);
 
         res.status(200).json({
@@ -46,7 +44,10 @@ export async function getFineHistory(
     next: NextFunction
 ): Promise<void> {
     try {
-        const query = res.locals.validated.query;
+        const query = { ...res.locals.validated.query };
+        if (req.user?.role === "student") {
+            query.userId = req.user.userId;
+        }
 
         const history = await fineService.get_FineHistory(query);
 
@@ -69,10 +70,10 @@ export async function fineWaived(
         const { remarks } = req.body;
 
         const user = req.user;
-        if(!user){
+        if (!user) {
             throw new AppError("User not found.", 404);
         }
-        if(user.role !== "admin"){
+        if (user.role !== "admin") {
             throw new AppError("Only admin can waive fines.", 403);
         }
         const fine = await fineService.fine_Waived(
@@ -99,10 +100,10 @@ export async function payFineByCash(
     try {
         const { fineId } = res.locals.validated.params;
         const user = req.user;
-        if(!user){
+        if (!user) {
             throw new AppError("User not found.", 404);
         }
-        if(user.role !== "admin" && user.role !== "librarian"){
+        if (user.role !== "admin" && user.role !== "librarian") {
             throw new AppError("Only admin or librarian can pay fines.", 403);
         }
 
@@ -122,13 +123,12 @@ export async function payFineByCash(
 }
 
 export async function payFineByUPI(
-    req: Request,
+    _req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> {
     try {
         const { fineId } = res.locals.validated.params;
-
         const result = await fineService.pay_FineByUPI(fineId);
 
         res.status(501).json({

@@ -4,13 +4,11 @@ const objectId = z
     .string()
     .regex(/^[0-9a-fA-F]{24}$/, "Invalid MongoDB ObjectId");
 
-export const fineStatusSchema = z.enum([
-    "pending",
-    "settled",
-    "waived",
-]);
+export const fineStatusSchema = z.enum(["pending", "settled", "waived"]);
 
 export const fineReasonSchema = z.enum([
+    "Late return",
+    "Lost book",
     "late_return",
     "lost_book",
     "damage",
@@ -29,7 +27,7 @@ export const getFineByBorrowIdSchema = z.object({
 
 export const getPendingFinesSchema = z.object({
     query: paginationSchema.extend({
-        userId: objectId.optional(),
+        userId: z.coerce.string().trim().optional(),
         reason: fineReasonSchema.optional(),
         from: z.coerce.date().optional(),
         to: z.coerce.date().optional(),
@@ -39,7 +37,7 @@ export const getPendingFinesSchema = z.object({
 export const getFineHistorySchema = z.object({
     query: paginationSchema.extend({
         status: fineStatusSchema.optional(),
-        userId: objectId.optional(),
+        userId: z.coerce.string().trim().optional(),
         reason: fineReasonSchema.optional(),
         from: z.coerce.date().optional(),
         to: z.coerce.date().optional(),
@@ -50,13 +48,8 @@ export const waiveFineSchema = z.object({
     params: z.object({
         fineId: objectId,
     }),
-
     body: z.object({
-        remarks: z
-            .string()
-            .trim()
-            .min(1, "Remarks are required.")
-            .max(500),
+        remarks: z.string().trim().min(1, "Remarks are required.").max(500),
     }),
 });
 
@@ -64,13 +57,8 @@ export const payFineByCashSchema = z.object({
     params: z.object({
         fineId: objectId,
     }),
-
     body: z.object({
-        remarks: z
-            .string()
-            .trim()
-            .max(500)
-            .optional(),
+        remarks: z.string().trim().max(500).optional(),
     }),
 });
 
@@ -78,6 +66,5 @@ export const payFineByUPISchema = z.object({
     params: z.object({
         fineId: objectId,
     }),
-
     body: z.object({}).optional(),
 });

@@ -5,8 +5,11 @@ export interface LatestArrival {
     bookId: string;
     title: string;
     author: string;
+    isbn?: string;
+    category?: string;
     availableCopies: number;
     language: string;
+    coverImage?: string;
 }
 
 export interface StudentDashboardData {
