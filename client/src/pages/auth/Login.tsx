@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import { apiError } from "../../api/axios";
 import { useAuth } from "../../auth/AuthContext";
-import { homePath } from "../../auth/session";
 import { buttonClass, inputClass } from "../../components/ui/Feedback";
 
 export default function Login() {
@@ -44,7 +43,7 @@ export default function Login() {
                 return;
             }
 
-            navigate(homePath(session.role), { replace: true });
+            navigate("/", { replace: true });
         } catch (caught) {
             setError(apiError(caught, "Unable to log in. Check the user id and password."));
         } finally {
@@ -148,7 +147,7 @@ export default function Login() {
                     New student?{" "}
                     <button
                         type="button"
-                        onClick={() => navigate("/")}
+                        onClick={() => navigate("/register")}
                         disabled={loading}
                         className="font-semibold text-[#112925] hover:underline disabled:cursor-not-allowed cursor-pointer"
                     >

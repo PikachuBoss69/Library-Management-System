@@ -1,6 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Book } from "../../api/book.api";
-import { useAuth } from "../../auth/AuthContext";
 import BookCover from "../ui/BookCover";
 
 interface BookCardProps {
@@ -8,26 +7,12 @@ interface BookCardProps {
 }
 
 export default function BookCard({ book }: BookCardProps) {
-    const navigate = useNavigate();
-    const { user } = useAuth();
 
     const isAvailable = book.availableCopies > 0;
-    const base =
-        user?.role === "admin"
-            ? "/admin"
-            : user?.role === "librarian"
-                ? "/librarian"
-                : "/student";
-
     const year = new Date(book.publicationYear).getFullYear();
 
-    const handleViewDetails = () => {
-        navigate(`${base}/books/${book._id}`);
-    };
-
     return (
-        <article
-            onClick={handleViewDetails}
+        <Link to={`/books/${book._id}`}
             className="group h-full bg-white border border-[#E7E1D5] rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-0.5 hover:border-[#D5CBB8] transition-all duration-200 flex flex-col cursor-pointer"
         >
             {/* Book Cover Thumbnail */}
@@ -72,13 +57,13 @@ export default function BookCard({ book }: BookCardProps) {
                     {book.author}
                 </p>
 
-                <div className="mt-auto pt-3.5 mt-3 border-t border-[#F0EAE0] flex items-center justify-between text-xs text-[#787064]">
+                <div className="mt-auto pt-3.5 border-t border-[#F0EAE0] flex items-center justify-between text-xs text-[#787064]">
                     <span>{book.language}</span>
                     <span>
                         {book.availableCopies} / {book.totalCopies} copies
                     </span>
                 </div>
             </div>
-        </article>
+        </Link>
     );
 }

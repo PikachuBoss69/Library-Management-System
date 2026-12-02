@@ -1,6 +1,7 @@
 interface BorrowedBook {
     borrowId: string;
     copyId: string;
+    estimatedFine?: number;
     accessionNumber: string;
     title: string;
     author: string;
@@ -46,6 +47,9 @@ export default function BorrowedBookCard({ book }: BorrowedBookCardProps) {
                 </span>
             </div>
 
+            {isOverdue && <p className="mt-3 text-sm text-amber-900">
+                {book.estimatedFine ? `Accruing fine · ₹${book.estimatedFine}` : "Within the fine grace period"}
+            </p>}
             <div className="mt-5 pt-4 border-t border-[#F0EAE0] flex justify-between">
                 <div>
                     <p className="text-xs text-[#8E8678]">Borrowed on</p>

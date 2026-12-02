@@ -1,3 +1,4 @@
+import DashboardHeader from "./DashboardHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import StatCard from "../../components/student/StatCard";
@@ -42,18 +43,20 @@ export default function AdminDashboard() {
     const stats = dashboard.stats;
 
     return (
-        <div className="max-w-7xl mx-auto space-y-8">
-            <section>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#C26D2D]">
-                    Admin Portal
-                </p>
-                <h1 className="mt-1 font-display text-3xl font-semibold text-[#1A1917]">
-                    Library overview
-                </h1>
-                <p className="mt-1 text-sm text-[#6E675C]">
-                    Catalogue, circulation, fines, and staff accounts.
-                </p>
-            </section>
+        <div className="library-dashboard max-w-7xl mx-auto space-y-6">
+            <DashboardHeader title="Library overview" role="admin" books={dashboard.latestArrivals}>
+            <div className="desk-actions">
+                <Link to="/admin/books" className={buttonClass}>
+                    Manage books
+                </Link>
+                <Link to="/admin/staff" className={secondaryButtonClass}>
+                    Register staff
+                </Link>
+                <Link to="/admin/fines" className={secondaryButtonClass}>
+                    Review fines
+                </Link>
+            </div>
+            </DashboardHeader>
 
             <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <StatCard title="Titles" value={stats.totalBooks} description="Books in the catalogue" />
@@ -112,17 +115,7 @@ export default function AdminDashboard() {
                 )}
             </section>
 
-            <section className="flex flex-wrap gap-3">
-                <Link to="/admin/books" className={buttonClass}>
-                    Manage books
-                </Link>
-                <Link to="/admin/staff" className={secondaryButtonClass}>
-                    Register staff
-                </Link>
-                <Link to="/admin/fines" className={secondaryButtonClass}>
-                    Review fines
-                </Link>
-            </section>
+
         </div>
     );
 }

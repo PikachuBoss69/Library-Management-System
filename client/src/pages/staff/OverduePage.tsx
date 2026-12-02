@@ -33,7 +33,7 @@ export default function OverduePage() {
                 <p className="text-sm text-gray-500">Circulation</p>
                 <h1 className="mt-1 text-2xl font-semibold text-gray-900">Overdue books</h1>
                 <p className="mt-1 text-sm text-gray-500">
-                    Issued copies whose due date has passed. Take the return from the circulation desk.
+                    Late fees accrue at ₹10 per day after a five-day grace period and are finalized on return.
                 </p>
             </section>
 

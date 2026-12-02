@@ -14,7 +14,7 @@ import {
     inputClass,
     secondaryButtonClass,
 } from "../../components/ui/Feedback";
-import { copyIdOf, formatDate, userLabel } from "../../lib/format";
+import { copyIdOf, formatDate, formatMoney, userLabel } from "../../lib/format";
 
 export default function CirculationPage() {
     const [borrowerId, setBorrowerId] = useState("");
@@ -192,7 +192,7 @@ export function RecordTable({
                                 </td>
                                 <td className="px-4 py-3 text-gray-700">{formatDate(record.issueDate)}</td>
                                 <td className="px-4 py-3 text-gray-700">{formatDate(record.dueDate)}</td>
-                                <td className="px-4 py-3 capitalize text-gray-700">{record.status}</td>
+                                <td className="px-4 py-3 capitalize text-gray-700">{record.estimatedFine === undefined ? record.status : record.estimatedFine > 0 ? `Accruing · ${formatMoney(record.estimatedFine)}` : "Grace period"}</td>
                             </tr>
                         );
                     })}

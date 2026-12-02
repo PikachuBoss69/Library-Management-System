@@ -1,3 +1,4 @@
+import { LoadingBlock, ErrorBlock } from "../ui/Feedback";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -113,95 +114,8 @@ export default function BrowseBooks() {
         ? books.filter((book) => book.availableCopies > 0)
         : books;
 
-    if (loading) {
-        return (
-            <div className="max-w-7xl mx-auto space-y-6">
-                <section>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#C26D2D]">
-                        Catalogue
-                    </p>
-                    <h1 className="mt-1 font-display text-3xl font-semibold text-[#1A1917]">
-                        Browse Books
-                    </h1>
-                    <p className="mt-1 text-sm text-[#6E675C]">
-                        Explore books available in the library.
-                    </p>
-                </section>
-
-                <div className="rounded-2xl border border-[#E7E1D5] bg-white overflow-hidden">
-                    <div className="relative h-80 flex flex-col items-center justify-center">
-                        <div className="absolute inset-0 pointer-events-none">
-                            <div className="absolute top-12 left-[15%] w-20 h-5 bg-[#F4EFE4] rounded-full" />
-                            <div className="absolute top-20 right-[18%] w-28 h-5 bg-[#F4EFE4] rounded-full" />
-                        </div>
-
-                        <div className="relative w-full max-w-2xl h-32 overflow-hidden">
-                            <div className="absolute bottom-5 left-0 right-0 border-b-2 border-[#E7E1D5]" />
-                            <div className="absolute bottom-7 animate-[run_2.5s_linear_infinite]">
-                                <div className="relative flex items-end">
-                                    <div className="relative">
-                                        <div className="absolute -top-10 left-4 w-4 h-12 bg-[#112925] rounded-full rotate-[-12deg]" />
-                                        <div className="absolute -top-11 left-10 w-4 h-13 bg-[#112925] rounded-full rotate-[12deg]" />
-                                        <div className="w-20 h-16 bg-[#112925] rounded-[50%] relative">
-                                            <div className="absolute -top-7 right-[-12px] w-14 h-14 bg-[#112925] rounded-full">
-                                                <div className="absolute top-4 right-3 w-2 h-2 bg-white rounded-full" />
-                                                <div className="absolute top-7 right-[-2px] w-2 h-2 bg-[#C26D2D] rounded-full" />
-                                            </div>
-                                            <div className="absolute -left-5 top-2 w-8 h-8 bg-[#112925] rounded-full" />
-                                            <div className="absolute -bottom-3 left-5 w-7 h-4 bg-[#112925] rounded-full rotate-[-15deg]" />
-                                            <div className="absolute bottom-2 right-[-7px] w-7 h-4 bg-[#112925] rounded-full rotate-[25deg]" />
-                                        </div>
-                                    </div>
-                                    <div className="absolute -top-12 left-[-5px] rotate-[-5deg]">
-                                        <div className="w-12 h-3 bg-[#C26D2D] rounded-sm mb-1 rotate-[-4deg]" />
-                                        <div className="w-14 h-3 bg-[#E7B574] rounded-sm mb-1 rotate-[3deg]" />
-                                        <div className="w-11 h-3 bg-[#24524A] rounded-sm rotate-[-2deg]" />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="relative text-center mt-2">
-                            <div className="flex items-center justify-center gap-2">
-                                <p className="text-sm font-medium text-[#2E2B26]">
-                                    Fetching the library shelves
-                                </p>
-                                <span className="flex gap-1">
-                                    <span className="w-1 h-1 bg-[#C26D2D] rounded-full animate-bounce [animation-delay:0ms]" />
-                                    <span className="w-1 h-1 bg-[#C26D2D] rounded-full animate-bounce [animation-delay:150ms]" />
-                                    <span className="w-1 h-1 bg-[#C26D2D] rounded-full animate-bounce [animation-delay:300ms]" />
-                                </span>
-                            </div>
-                            <p className="mt-1 text-xs text-[#8E8678]">
-                                Our little librarian is on the way 📚
-                            </p>
-                        </div>
-
-                        <div className="relative mt-5 w-56 h-1.5 bg-[#F0EAE0] rounded-full overflow-hidden">
-                            <div className="h-full w-1/3 bg-[#112925] rounded-full animate-[loading_1.5s_ease-in-out_infinite]" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (error && books.length === 0) {
-        return (
-            <div className="max-w-7xl mx-auto">
-                <div className="rounded-2xl border border-[#E7E1D5] bg-white p-10 text-center">
-                    <p className="text-[#4A443B]">{error}</p>
-                    <button
-                        type="button"
-                        onClick={() => loadBooks(page, search, category)}
-                        className={`${buttonClass} mt-4`}
-                    >
-                        Try Again
-                    </button>
-                </div>
-            </div>
-        );
-    }
+    if (loading) return <LoadingBlock label="Loading the catalog…" />;
+    if (error && books.length === 0) return <ErrorBlock message={error} onRetry={() => loadBooks()} />;
 
     return (
         <div className="max-w-7xl mx-auto space-y-6">

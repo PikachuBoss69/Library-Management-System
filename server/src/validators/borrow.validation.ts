@@ -53,3 +53,6 @@ export const getOverdueBooksSchema = z.object({
         to: z.coerce.date().optional(),
     }),
 });
+export const borrowerSearchSchema = z.object({
+    query: z.object({ search: z.string().trim().min(2).max(64) }),
+});

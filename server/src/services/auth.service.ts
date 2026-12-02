@@ -103,11 +103,14 @@ export async function verifyCredentials(
     const emailOtp = await generateOtp();
     const phoneOtp = await generateOtp();
 
-    await OtpModel.create({
-        rollNumber,
-        emailOtp,
-        phoneOtp,
-    });
+    if (process.env.NODE_ENV === "production") {
+        await Promise.all([sendEmailOtp(student.collegeEmail, emailOtp), sendPhoneOtp(student.phoneNumber, phoneOtp)]);
+    }
+    await OtpModel.findOneAndUpdate(
+        { rollNumber },
+        { $set: { emailOtp, phoneOtp, expiresAt: new Date(Date.now() + 5 * 60_000) } },
+        { upsert: true }
+    );
 
     return { emailOtp, phoneOtp };
 }
@@ -123,11 +126,14 @@ export async function verifyLibrarianOrAdminCredentials(
     const emailOtp = await generateOtp();
     const phoneOtp = await generateOtp();
 
-    await OtpModel.create({
-        employeId,
-        emailOtp,
-        phoneOtp,
-    });
+    if (process.env.NODE_ENV === "production") {
+        await Promise.all([sendEmailOtp(employe.email, emailOtp), sendPhoneOtp(employe.phoneNumber, phoneOtp)]);
+    }
+    await OtpModel.findOneAndUpdate(
+        { employeId },
+        { $set: { emailOtp, phoneOtp, expiresAt: new Date(Date.now() + 5 * 60_000) } },
+        { upsert: true }
+    );
 
     return { emailOtp, phoneOtp };
 }

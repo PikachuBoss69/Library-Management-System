@@ -27,14 +27,12 @@ router.post(
 
 router.get(
     "/",
-    authMiddleware,
     validate(bookValidation.getAllBooksSchema),
     bookManagementController.getAllBook
 );
 
 router.get(
     "/:bookId",
-    authMiddleware,
     validate(bookValidation.getBookSchema),
     bookManagementController.getBookDetails
 );

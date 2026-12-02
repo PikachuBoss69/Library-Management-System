@@ -1,4 +1,6 @@
+import { useAuth } from "./auth/AuthContext";
 import { Navigate, Route, Routes } from "react-router-dom";
+import LibraryHome from "./pages/LibraryHome";
 import Register from "./pages/auth/Register";
 import VerifyOtp from "./pages/auth/VerifyOtp";
 import Login from "./pages/auth/Login";
@@ -21,7 +23,7 @@ import PortalLayout from "./components/layout/PortalLayout";
 import { GuestOnly, RequireAuth } from "./components/auth/RequireAuth";
 
 const studentLinks = [
-    { name: "Dashboard", path: "/student/dashboard" },
+    { name: "My library", path: "/student/dashboard" },
     { name: "Browse books", path: "/student/books" },
     { name: "Borrowed", path: "/student/borrow" },
     { name: "History", path: "/student/history" },
@@ -30,7 +32,7 @@ const studentLinks = [
 ];
 
 const librarianLinks = [
-    { name: "Dashboard", path: "/librarian/dashboard" },
+    { name: "Desk overview", path: "/librarian/dashboard" },
     { name: "Books", path: "/librarian/books" },
     { name: "Copies", path: "/librarian/copies" },
     { name: "Issue & return", path: "/librarian/circulation" },
@@ -40,7 +42,7 @@ const librarianLinks = [
 ];
 
 const adminLinks = [
-    { name: "Dashboard", path: "/admin/dashboard" },
+    { name: "Desk overview", path: "/admin/dashboard" },
     { name: "Books", path: "/admin/books" },
     { name: "Copies", path: "/admin/copies" },
     { name: "Issue & return", path: "/admin/circulation" },
@@ -50,23 +52,23 @@ const adminLinks = [
     { name: "Password", path: "/account/password" },
 ];
 
-function StudentShell() {
-    return <PortalLayout portal="Student Portal" links={studentLinks} />;
-}
-
-function LibrarianShell() {
-    return <PortalLayout portal="Librarian Portal" links={librarianLinks} />;
-}
-
-function AdminShell() {
-    return <PortalLayout portal="Admin Portal" links={adminLinks} />;
+function LibraryShell() {
+    const { user } = useAuth();
+    const links = user?.role === "admin" ? adminLinks : user?.role === "librarian" ? librarianLinks : studentLinks;
+    return <PortalLayout links={user ? links : []} />;
 }
 
 function App() {
     return (
         <Routes>
+            <Route element={<LibraryShell />}>
+                <Route index element={<LibraryHome />} />
+                <Route path="books" element={<BrowseBooks />} />
+                <Route path="books/:bookId" element={<BookDetails />} />
+                <Route path="books/:bookId/preview" element={<BookDetails preview />} />
+            </Route>
             <Route element={<GuestOnly />}>
-                <Route path="/" element={<Register />} />
+                <Route path="/register" element={<Register />} />
                 <Route path="/verify-otp" element={<VerifyOtp />} />
                 <Route path="/login" element={<Login />} />
             </Route>
@@ -76,7 +78,7 @@ function App() {
             </Route>
 
             <Route element={<RequireAuth roles={["student"]} />}>
-                <Route path="/student" element={<StudentShell />}>
+                <Route path="/student" element={<LibraryShell />}>
                     <Route index element={<Navigate to="dashboard" replace />} />
                     <Route path="dashboard" element={<StudentDashboard />} />
                     <Route path="borrow" element={<BorrowedBooks />} />
@@ -88,7 +90,7 @@ function App() {
             </Route>
 
             <Route element={<RequireAuth roles={["librarian"]} />}>
-                <Route path="/librarian" element={<LibrarianShell />}>
+                <Route path="/librarian" element={<LibraryShell />}>
                     <Route index element={<Navigate to="dashboard" replace />} />
                     <Route path="dashboard" element={<LibrarianDashboard />} />
                     <Route path="books" element={<BooksPage />} />
@@ -101,7 +103,7 @@ function App() {
             </Route>
 
             <Route element={<RequireAuth roles={["admin"]} />}>
-                <Route path="/admin" element={<AdminShell />}>
+                <Route path="/admin" element={<LibraryShell />}>
                     <Route index element={<Navigate to="dashboard" replace />} />
                     <Route path="dashboard" element={<AdminDashboard />} />
                     <Route path="books" element={<BooksPage />} />

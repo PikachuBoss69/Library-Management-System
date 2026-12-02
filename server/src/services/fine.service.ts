@@ -72,15 +72,15 @@ async function calculateFine(
         return 0;
     }
 
-    const bookCopy = await BookCopyModel.findById(borrow.copyId.toString()).session(
-        session ?? null
-    );
-
-    if (!bookCopy) {
-        throw new AppError("Book copy not found", 404);
-    }
-
     if (borrow.status === "lost") {
+        const bookCopy = await BookCopyModel.findById(borrow.copyId.toString()).session(
+            session ?? null
+        );
+
+        if (!bookCopy) {
+            throw new AppError("Book copy not found", 404);
+        }
+
         const processingCharge = 250;
         return (bookCopy.price ?? 0) + processingCharge;
     }
@@ -89,18 +89,22 @@ async function calculateFine(
         throw new AppError("Return date not found", 400);
     }
 
+    return overdueFine(borrow.dueDate, borrow.returnDate);
+}
+
+export function overdueFine(dueDate: Date, asOf = new Date()): number {
     const gracePeriod = 5;
     const finePerDay = 10;
 
-    const effectiveDueDate = new Date(borrow.dueDate);
+    const effectiveDueDate = new Date(dueDate);
     effectiveDueDate.setDate(effectiveDueDate.getDate() + gracePeriod);
 
-    if (borrow.returnDate <= effectiveDueDate) {
+    if (asOf <= effectiveDueDate) {
         return 0;
     }
 
     const overdueDays = Math.ceil(
-        (borrow.returnDate.getTime() - effectiveDueDate.getTime()) /
+        (asOf.getTime() - effectiveDueDate.getTime()) /
             (1000 * 60 * 60 * 24)
     );
 

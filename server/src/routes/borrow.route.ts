@@ -14,6 +14,14 @@ const router = express.Router();
 
 //................STATIC ROUTES....................
 
+router.get(
+    "/borrowers",
+    authMiddleware,
+    authorizeMiddleware(Roles.ADMIN, Roles.LIBRARIAN),
+    validate(borrowValidation.borrowerSearchSchema),
+    borrowController.searchBorrowers
+);
+
 router.post(
     "/borrowBook",
     authMiddleware,

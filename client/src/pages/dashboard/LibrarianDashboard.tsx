@@ -1,3 +1,4 @@
+import DashboardHeader from "./DashboardHeader";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import StatCard from "../../components/student/StatCard";
@@ -42,18 +43,17 @@ export default function LibrarianDashboard() {
     const stats = dashboard.stats;
 
     return (
-        <div className="max-w-7xl mx-auto space-y-8">
-            <section>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#C26D2D]">
-                    Librarian Portal
-                </p>
-                <h1 className="mt-1 font-display text-3xl font-semibold text-[#1A1917]">
-                    Circulation desk
-                </h1>
-                <p className="mt-1 text-sm text-[#6E675C]">
-                    Issue books, take returns, and watch overdue copies.
-                </p>
-            </section>
+        <div className="library-dashboard max-w-7xl mx-auto space-y-6">
+            <DashboardHeader title="Circulation desk" role="librarian" books={dashboard.latestArrivals}>
+            <div className="desk-actions">
+                <Link to="/librarian/circulation" className={buttonClass}>
+                    Issue or return
+                </Link>
+                <Link to="/librarian/overdue" className={secondaryButtonClass}>
+                    Review overdue
+                </Link>
+            </div>
+            </DashboardHeader>
 
             <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <StatCard title="Titles" value={stats.totalBooks} description="Catalogue records" />
@@ -79,14 +79,7 @@ export default function LibrarianDashboard() {
                 />
             </section>
 
-            <section className="flex flex-wrap gap-3">
-                <Link to="/librarian/circulation" className={buttonClass}>
-                    Issue or return
-                </Link>
-                <Link to="/librarian/overdue" className={secondaryButtonClass}>
-                    Review overdue
-                </Link>
-            </section>
+
         </div>
     );
 }

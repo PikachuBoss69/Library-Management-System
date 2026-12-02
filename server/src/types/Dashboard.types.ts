@@ -36,6 +36,7 @@ export interface LibrarianDashboardStats {
 export interface BorrowedBookCard {
     borrowId: string;
     copyId: string;
+    estimatedFine?: number;
     accessionNumber: string;
     title: string;
     author: string;

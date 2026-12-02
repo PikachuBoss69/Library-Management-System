@@ -6,7 +6,7 @@ import { StudentRegistry } from "../models/studentRegistry.model";
 import { StaffRegistry } from "../models/staffRegistry.model";
 import { AppError } from "../utils/AppError";
 import { BookModel } from "../models/books.model";
-import { createFine } from "./fine.service";
+import { createFine, overdueFine } from "./fine.service";
 import { BorrowQuery, BorrowFilter, PopulatedBorrow } from "../types/borrow.types";
 import { PopulatedBookCopy } from "../types/bookCopy.types";
 import { BorrowedBookCard, LibrarianBorrowCard } from "../types/Dashboard.types";
@@ -329,8 +329,7 @@ export async function getActiveBorrowedBooks(
         .session(session ?? null)
         .sort({
             issueDate: -1,
-        })
-        .limit(10);
+        });
 
     return borrows
         .filter((borrow) => {
@@ -344,6 +343,7 @@ export async function getActiveBorrowedBooks(
                 borrowId: borrow._id.toString(),
                 copyId: copy._id.toString(),
                 accessionNumber: copy.accessionNumber,
+                estimatedFine: overdueFine(borrow.dueDate),
                 title: book.title,
                 author: book.author,
                 dueDate: borrow.dueDate,
@@ -649,4 +649,10 @@ export async function getTodaysBorrowedBooks(
         .limit(10)) as unknown as PopulatedBorrow[];
 
     return enrichBorrowCards(borrows, session);
+}
+export async function findBorrowers(search: string) {
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const prefix = new RegExp(`^${escaped}`, "i");
+    return userModel.find({ $or: [{ userId: prefix }, { rollNumber: prefix }, { employeId: prefix }] })
+        .select("userId rollNumber employeId -_id").sort({ userId: 1 }).limit(10).lean();
 }

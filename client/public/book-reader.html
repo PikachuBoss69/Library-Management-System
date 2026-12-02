@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Books sample</title>
+  <style>
+    html, body, #viewer { height: 100%; margin: 0; }
+    body { background: #f5f2e9; color: #384639; font: 1rem/1.5 system-ui, sans-serif; }
+    #status { position: absolute; inset: 0; display: grid; place-content: center; padding: 1rem; margin: 0; text-align: center; background: #f5f2e9; }
+    #status[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div id="viewer"></div>
+  <p id="status" role="status">Opening sample pages…</p>
+  <script>
+    const isbn = new URLSearchParams(location.search).get("isbn") || "";
+    const status = document.getElementById("status");
+    const timeout = setTimeout(() => unavailable("The online sample service is unavailable."), 10000);
+    function unavailable(message) {
+      clearTimeout(timeout);
+      status.textContent = message;
+    }
+    if (/^(?:\d{13}|\d{9}[\dX])$/i.test(isbn)) {
+      const loader = document.createElement("script");
+      loader.src = "https://www.google.com/books/jsapi.js";
+      loader.onerror = () => unavailable("The online sample service is unavailable.");
+      loader.onload = () => {
+        google.books.load();
+        google.books.setOnLoadCallback(() => {
+          const viewer = new google.books.DefaultViewer(document.getElementById("viewer"));
+          viewer.load("ISBN:" + isbn,
+            () => unavailable("This edition has no sample pages available here."),
+            () => { clearTimeout(timeout); status.hidden = true; });
+        });
+      };
+      document.head.append(loader);
+    } else {
+      unavailable("This edition has no recognised ISBN for an online preview.");
+    }
+  </script>
+</body>
+</html>

@@ -263,7 +263,7 @@ export default function BooksPage() {
                             {books.map((book) => (
                                 <tr key={book._id} className="border-b border-[#F4EFE4] last:border-b-0">
                                     <td className="px-4 py-3">
-                                        <div className="flex items-center gap-3">
+                                        <Link to={book._id} className="flex items-center gap-3 hover:underline">
                                             <div className="w-10 h-14 rounded-md overflow-hidden shrink-0 border border-[#E7E1D5]">
                                                 <BookCover
                                                     title={book.title}
@@ -279,7 +279,7 @@ export default function BooksPage() {
                                                 <p className="font-medium text-[#1A1917]">{book.title}</p>
                                                 <p className="text-xs text-[#6E675C]">{book.author} · {book.category}</p>
                                             </div>
-                                        </div>
+                                        </Link>
                                     </td>
                                     <td className="px-4 py-3 text-[#4A443B] font-mono text-xs">{book.isbn}</td>
                                     <td className="px-4 py-3 text-[#4A443B]">

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/AppError";
 import {
+    findBorrowers,
     issueBook,
     returnIssuedBook,
     reportLostBorrow,
@@ -11,6 +12,7 @@ import {
     get_AllBorrowedBooks,
 } from "../services/borrow.service";
 import { BorrowQuery } from "../types/borrow.types";
+import { overdueFine } from "../services/fine.service";
 import { BookCopyModel } from "../models/bookCopies.model";
 
 export async function borrowBook(
@@ -204,9 +206,14 @@ export async function getOverdueBooks(
         res.status(200).json({
             success: true,
             message: "Overdue books fetched successfully.",
-            data: borrows,
+            data: borrows.map(borrow => ({ ...borrow.toObject(), estimatedFine: overdueFine(borrow.dueDate) })),
         });
     } catch (error) {
         next(error);
     }
+}
+
+export async function searchBorrowers(_req: Request, res: Response): Promise<void> {
+    const data = await findBorrowers(res.locals.validated.query.search);
+    res.json({ success: true, data });
 }

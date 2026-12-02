@@ -3,6 +3,7 @@ import { api } from "./axios";
 export interface BorrowedBook {
     borrowId: string;
     copyId: string;
+    estimatedFine?: number;
     accessionNumber: string;
     title: string;
     author: string;
@@ -12,6 +13,7 @@ export interface BorrowedBook {
 }
 
 export interface BorrowRecord {
+    estimatedFine?: number;
     _id: string;
     userId: string | { userId?: string; rollNumber?: string };
     copyId: string | { _id?: string; accessionNumber?: string; title?: string };
@@ -85,4 +87,15 @@ export async function reportLostBook(copyId: string): Promise<{
 }> {
     const response = await api.post("/borrow/report-lost", { copyId });
     return response.data;
+}
+
+export interface BorrowerOption {
+    userId: string;
+    rollNumber?: string;
+    employeId?: string;
+}
+
+export async function findBorrowers(search: string, signal: AbortSignal): Promise<BorrowerOption[]> {
+    const response = await api.get("/borrow/borrowers", { params: { search }, signal });
+    return response.data.data;
 }

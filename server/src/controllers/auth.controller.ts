@@ -20,14 +20,15 @@ export async function registerUser(req: Request, res: Response) : Promise<void> 
     }
 
     //Send Email and Phone OTP to the user for verification.
-    // Delivery is disabled, so the codes are returned for the registration screen.
     const otps = await verifyCredentials(rollNumber);
 
     res.status(200).json({
             message:"Otp send Successfully",
             status: "Success",
-            emailOtp: String(otps.emailOtp),
-            phoneOtp: String(otps.phoneOtp),
+            ...(process.env.NODE_ENV === "production" ? {} : {
+                emailOtp: String(otps.emailOtp),
+                phoneOtp: String(otps.phoneOtp),
+            }),
         });
 
     }catch(error){
@@ -72,7 +73,7 @@ export async function loginUser(req: Request, res: Response): Promise<void> {
 
         res.cookie("token", token, {
             httpOnly: true,
-            secure: false,
+            secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
         });
 
@@ -175,7 +176,7 @@ export async function verifyOtp(req: Request, res: Response): Promise<void> {
 
     res.cookie("token", token, {
     httpOnly: true,
-    secure: false,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     });
   
@@ -270,8 +271,10 @@ export async function registerUserLibrarianOrAdmin(_req: Request, res: Response)
     res.status(200).json({
             message:"Otp send Successfully",
             status: "Success",
-            emailOtp: String(otps.emailOtp),
-            phoneOtp: String(otps.phoneOtp),
+            ...(process.env.NODE_ENV === "production" ? {} : {
+                emailOtp: String(otps.emailOtp),
+                phoneOtp: String(otps.phoneOtp),
+            }),
         });
 
     }catch(error){

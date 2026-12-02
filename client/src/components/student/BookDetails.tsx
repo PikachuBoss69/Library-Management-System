@@ -1,200 +1,68 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { getBook, type Book } from "../../api/book.api";
 import { getCopiesByBook, type BookCopy } from "../../api/bookCopy.api";
 import { apiError } from "../../api/axios";
-import { ErrorBlock, LoadingBlock } from "../ui/Feedback";
+import { ErrorBlock, LoadingBlock, buttonClass } from "../ui/Feedback";
 import { useAuth } from "../../auth/AuthContext";
 import BookCover from "../ui/BookCover";
+import IssueCopyForm from "./IssueCopyForm";
+import SampleReader from "./SampleReader";
 
-export default function BookDetails() {
-    const { bookId, id } = useParams();
-    const resolvedId = bookId || id;
-    const navigate = useNavigate();
+export default function BookDetails({ preview = false }: { preview?: boolean }) {
+    const { bookId } = useParams();
+    return bookId ? <Edition key={bookId} id={bookId} preview={preview} /> : <ErrorBlock message="Book not found." />;
+}
+
+function Edition({ id, preview }: { id: string; preview: boolean }) {
     const { user } = useAuth();
     const [book, setBook] = useState<Book | null>(null);
     const [copies, setCopies] = useState<BookCopy[]>([]);
-    const [copiedId, setCopiedId] = useState("");
-    const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
+    const [copyError, setCopyError] = useState("");
+    const [selectedId, setSelectedId] = useState("");
+    const [notice, setNotice] = useState("");
+    const [version, setVersion] = useState(0);
+    const canManage = !user?.isFirstLogin && (user?.role === "librarian" || user?.role === "admin");
+    const refresh = () => setVersion(n => n + 1);
     useEffect(() => {
-        if (!resolvedId) return;
-
-        Promise.all([
-            getBook(resolvedId),
-            getCopiesByBook(resolvedId).catch(() => ({ data: [] as BookCopy[] })),
-        ])
-            .then(([bookRes, copiesRes]) => {
-                setBook(bookRes.data);
-                setCopies(copiesRes.data || []);
-            })
-            .catch((caught) => setError(apiError(caught, "Unable to load this book.")))
-            .finally(() => setLoading(false));
-    }, [resolvedId]);
-
-    if (loading) return <LoadingBlock label="Loading book..." />;
-    if (error || !book) {
-        return <ErrorBlock message={error || "Book not found."} onRetry={() => navigate(-1)} />;
-    }
-
-    const year = new Date(book.publicationYear).getFullYear();
-    const canManage = user?.role === "librarian" || user?.role === "admin";
-
-    function copyToClipboard(value: string) {
-        navigator.clipboard?.writeText(value);
-        setCopiedId(value);
-        setTimeout(() => setCopiedId(""), 1800);
-    }
-
-    return (
-        <div className="max-w-5xl mx-auto space-y-6">
-            <button
-                type="button"
-                onClick={() => navigate(-1)}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5B5449] hover:text-[#1A1917] cursor-pointer"
-            >
-                ← Back to catalogue
-            </button>
-
-            <div className="bg-white border border-[#E7E1D5] rounded-2xl p-6 md:p-8 grid md:grid-cols-[240px_1fr] gap-8 shadow-xs">
-                <div className="rounded-xl overflow-hidden shadow-md border border-[#E7E1D5] h-80">
-                    <BookCover
-                        title={book.title}
-                        author={book.author}
-                        isbn={book.isbn}
-                        category={book.category}
-                        coverImage={book.coverImage}
-                        className="h-full w-full"
-                    />
-                </div>
-
-                <div className="flex flex-col">
-                    <div className="flex items-center justify-between gap-3">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-[#C26D2D]">
-                            {book.category}
-                        </span>
-                        <span
-                            className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                book.availableCopies > 0
-                                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                    : "bg-red-50 text-red-800 border border-red-200"
-                            }`}
-                        >
-                            {book.availableCopies > 0 ? "Available" : "All copies issued"}
-                        </span>
-                    </div>
-
-                    <h1 className="mt-2 font-display text-3xl font-semibold text-[#1A1917] leading-tight">
-                        {book.title}
-                    </h1>
-                    <p className="mt-1.5 text-base text-[#6E675C]">by {book.author}</p>
-
-                    <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-[#F0EAE0] text-sm">
-                        <div>
-                            <dt className="text-xs text-[#8E8678]">ISBN</dt>
-                            <dd className="mt-0.5 font-medium text-[#1A1917]">{book.isbn}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-[#8E8678]">Language</dt>
-                            <dd className="mt-0.5 font-medium text-[#1A1917]">{book.language}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-[#8E8678]">Published</dt>
-                            <dd className="mt-0.5 font-medium text-[#1A1917]">
-                                {Number.isNaN(year) ? "—" : year}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-[#8E8678]">Copies</dt>
-                            <dd className="mt-0.5 font-medium text-[#1A1917]">
-                                {book.availableCopies} available / {book.totalCopies}
-                            </dd>
-                        </div>
-                    </dl>
-
-                    {book.description && (
-                        <p className="mt-5 text-sm text-[#3B362E] leading-relaxed">
-                            {book.description}
-                        </p>
-                    )}
-
-                    <div className="mt-auto pt-5">
-                        <p className="text-sm text-[#6E675C]">
-                            {book.availableCopies > 0
-                                ? "Physical copies are on the shelf. Visit the circulation desk with a Copy ID to borrow."
-                                : "All physical copies are currently checked out."}
-                        </p>
-                        {canManage && (
-                            <p className="mt-1 text-xs text-[#8E8678]">
-                                Staff tip: Copy any available Copy ID below and paste it on the Issue & return page.
-                            </p>
-                        )}
-                    </div>
-                </div>
+        let current = true;
+        setError(""); setCopyError("");
+        getBook(id).then(res => { if (current) setBook(res.data); })
+            .catch(e => { if (current) setError(apiError(e, "Unable to load this book.")); });
+        if (user && !user.isFirstLogin) getCopiesByBook(id).then(res => { if (current) setCopies(res.data); })
+            .catch(e => { if (current) setCopyError(apiError(e, "Unable to load physical copies.")); });
+        return () => { current = false; };
+    }, [id, user, version]);
+    if (error) return <ErrorBlock message={error} onRetry={refresh} />;
+    if (!book) return <LoadingBlock label="Opening this edition…" />;
+    const base = `/books/${id}`;
+    const selected = copies.find(copy => copy._id === selectedId && copy.status === "available");
+    return <article className="edition">
+        <Link to="/books" className="edition-back">Library catalogue</Link>
+        <header className="edition-header">
+            <div className="edition-cover"><BookCover {...book} className="h-full w-full" /></div>
+            <div><p className="edition-category">{book.category}</p>
+                <h1>{book.title}</h1><p className="edition-byline">{book.author}</p>
+                <p className="edition-description">{book.description || "A description for this edition has yet to be added."}</p>
+                <p className="edition-meta">{new Date(book.publicationYear).getFullYear()} · {book.language} · ISBN {book.isbn}</p>
+                <Link className={buttonClass} to={preview ? base : base + "/preview"}>{preview ? "Back to edition" : "Read preview"}</Link>
             </div>
-
-            {/* Physical Copies List */}
-            {copies.length > 0 && (
-                <section className="bg-white border border-[#E7E1D5] rounded-2xl overflow-hidden shadow-xs">
-                    <div className="px-6 py-4 border-b border-[#F0EAE0] flex items-center justify-between">
-                        <h2 className="font-display text-lg font-semibold text-[#1A1917]">
-                            Physical Copies ({copies.length})
-                        </h2>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead className="text-left text-xs uppercase tracking-wider text-[#787064] bg-[#FAF8F4] border-b border-[#E7E1D5]">
-                                <tr>
-                                    <th className="px-6 py-3 font-semibold">Accession No.</th>
-                                    <th className="px-6 py-3 font-semibold">Condition</th>
-                                    <th className="px-6 py-3 font-semibold">Status</th>
-                                    {canManage && <th className="px-6 py-3 font-semibold">Copy ID</th>}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {copies.map((copy) => (
-                                    <tr key={copy._id} className="border-b border-[#F4EFE4] last:border-b-0">
-                                        <td className="px-6 py-3 font-medium text-[#1A1917]">
-                                            {copy.accessionNumber}
-                                        </td>
-                                        <td className="px-6 py-3 capitalize text-[#5B5449]">
-                                            {copy.condition}
-                                        </td>
-                                        <td className="px-6 py-3">
-                                            <span
-                                                className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
-                                                    copy.status === "available"
-                                                        ? "bg-emerald-50 text-emerald-800"
-                                                        : copy.status === "borrowed"
-                                                            ? "bg-amber-50 text-amber-800"
-                                                            : "bg-red-50 text-red-800"
-                                                }`}
-                                            >
-                                                {copy.status}
-                                            </span>
-                                        </td>
-                                        {canManage && (
-                                            <td className="px-6 py-3">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => copyToClipboard(copy._id)}
-                                                    className="inline-flex items-center gap-2 font-mono text-xs bg-[#F4EFE4] hover:bg-[#EAE2D1] px-2.5 py-1 rounded-lg text-[#2E2B26] cursor-pointer"
-                                                >
-                                                    <span>{copy._id}</span>
-                                                    <span className="text-[#C26D2D] font-sans font-semibold">
-                                                        {copiedId === copy._id ? "Copied" : "Copy"}
-                                                    </span>
-                                                </button>
-                                            </td>
-                                        )}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            )}
-        </div>
-    );
+        </header>
+        {preview && <SampleReader key={book.isbn} isbn={book.isbn} title={book.title} />}
+        <section className="holdings"><h2>In the library</h2>
+            <p>{book.availableCopies} of {book.totalCopies} copies available</p>
+            {notice && <p role="status" className="issue-notice">{notice}</p>}
+            {copyError && <ErrorBlock message={copyError} onRetry={refresh} />}
+            {user && !user.isFirstLogin && !copyError && copies.map(copy => <div key={copy._id} className="holding-row">
+                <strong>{copy.accessionNumber}</strong><span className="capitalize">{copy.condition} · {copy.status}</span>
+                {canManage && copy.status === "available" && !selected && <button onClick={() => { setNotice(""); setSelectedId(copy._id); }}>Issue this copy</button>}
+                {canManage && selected?._id === copy._id && <IssueCopyForm copy={copy} onCancel={() => setSelectedId("")} onCheck={refresh} onIssued={borrower => {
+                    setSelectedId(""); setCopies(items => items.map(item => item._id === copy._id ? { ...item, status: "borrowed" } : item));
+                    setBook({ ...book, availableCopies: Math.max(0, book.availableCopies - 1) });
+                    setNotice(`Issued ${copy.accessionNumber} to ${borrower}.`); refresh();
+                }} />}
+            </div>)}
+        </section>
+    </article>;
 }

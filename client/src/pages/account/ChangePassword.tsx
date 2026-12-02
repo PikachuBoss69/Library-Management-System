@@ -8,7 +8,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { homePath } from "../../auth/session";
 
 export default function ChangePassword() {
-    const { user, markPasswordChanged } = useAuth();
+    const { user, markPasswordChanged, signOut } = useAuth();
     const navigate = useNavigate();
 
     const [newPassword, setNewPassword] = useState("");
@@ -91,6 +91,19 @@ export default function ChangePassword() {
 
                 <button type="submit" disabled={loading} className={`${buttonClass} w-full py-3`}>
                     {loading ? "Saving..." : "Save password"}
+                </button>
+                <button type="button" disabled={loading} className="w-full text-sm underline underline-offset-4" onClick={async () => {
+                    if (user && !user.isFirstLogin) {
+                        navigate(homePath(user.role), { replace: true });
+                        return;
+                    }
+                    try {
+                        await signOut();
+                    } finally {
+                        navigate("/login", { replace: true });
+                    }
+                }}>
+                    {user?.isFirstLogin ? "Back to sign in" : "Back to dashboard"}
                 </button>
             </form>
         </AuthLayout>

@@ -2,6 +2,7 @@ import {
     createContext,
     useContext,
     useMemo,
+    useEffect,
     useState,
     type ReactNode,
 } from "react";
@@ -36,6 +37,12 @@ function toSession(user: authApi.AuthUser, fallbackUserId?: string): SessionUser
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<SessionUser | null>(() => readSession());
+
+    useEffect(() => {
+        const expire = () => setUser(null);
+        window.addEventListener("library-session-expired", expire);
+        return () => window.removeEventListener("library-session-expired", expire);
+    }, []);
 
     const value = useMemo<AuthContextValue>(() => {
         return {
