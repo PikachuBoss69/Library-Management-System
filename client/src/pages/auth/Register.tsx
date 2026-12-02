@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import { register } from "../../api/auth.api";
+import { apiError } from "../../api/axios";
 
 export default function Register() {
     const navigate = useNavigate();
@@ -27,24 +28,24 @@ export default function Register() {
         try {
             const result = await register(rollNumber.trim());
 
-            console.log("Registration response:", result);
-
-            if (result.status === 'Success') {
+            if (result.status === "Success") {
                 navigate("/verify-otp", {
                     replace: true,
                     state: {
                         rollNumber: rollNumber.trim(),
+                        emailOtp: result.emailOtp || "",
+                        phoneOtp: result.phoneOtp || "",
                     },
                 });
             } else {
                 setError(result.message);
             }
-
-        } catch (error) {
-            console.error("Registration failed:", error);
-
+        } catch (caught) {
             setError(
-                "Unable to register with this roll number. Please try again."
+                apiError(
+                    caught,
+                    "Unable to register with this roll number. It must already be in the student registry."
+                )
             );
         } finally {
             setLoading(false);

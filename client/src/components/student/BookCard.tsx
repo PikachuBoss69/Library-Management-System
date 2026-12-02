@@ -1,4 +1,6 @@
+import { useNavigate } from "react-router-dom";
 import { Book } from "../../api/book.api";
+import { useAuth } from "../../auth/AuthContext";
 
 interface BookCardProps {
     book: Book;
@@ -8,7 +10,20 @@ export default function BookCard({
     book,
 }: BookCardProps) {
 
+    const navigate = useNavigate();
+    const { user } = useAuth();
+
     const isAvailable = book.availableCopies > 0;
+    const base =
+        user?.role === "admin"
+            ? "/admin"
+            : user?.role === "librarian"
+                ? "/librarian"
+                : "/student";
+
+    const handleViewDetails = () => {
+        navigate(`${base}/books/${book._id}`);
+    };
 
     return (
         <div className="
@@ -52,7 +67,7 @@ export default function BookCard({
 
                     <div className="min-w-0 flex-1">
 
-                        {/* Fixed title height */}
+                        {/* Title */}
                         <h3 className="
                             h-12
                             font-semibold
@@ -62,7 +77,7 @@ export default function BookCard({
                             {book.title}
                         </h3>
 
-                        {/* Fixed author height */}
+                        {/* Author */}
                         <p className="
                             h-12
                             mt-1
@@ -74,6 +89,7 @@ export default function BookCard({
                         </p>
 
                     </div>
+
 
                     {/* Availability */}
                     <span
@@ -131,7 +147,12 @@ export default function BookCard({
                 ">
 
                     {/* ISBN */}
-                    <div className="flex justify-between gap-3 text-sm">
+                    <div className="
+                        flex
+                        justify-between
+                        gap-3
+                        text-sm
+                    ">
                         <span className="text-gray-400">
                             ISBN
                         </span>
@@ -146,7 +167,11 @@ export default function BookCard({
 
 
                     {/* Language */}
-                    <div className="flex justify-between text-sm">
+                    <div className="
+                        flex
+                        justify-between
+                        text-sm
+                    ">
                         <span className="text-gray-400">
                             Language
                         </span>
@@ -158,7 +183,11 @@ export default function BookCard({
 
 
                     {/* Published */}
-                    <div className="flex justify-between text-sm">
+                    <div className="
+                        flex
+                        justify-between
+                        text-sm
+                    ">
                         <span className="text-gray-400">
                             Published
                         </span>
@@ -172,7 +201,11 @@ export default function BookCard({
 
 
                     {/* Copies */}
-                    <div className="flex justify-between text-sm">
+                    <div className="
+                        flex
+                        justify-between
+                        text-sm
+                    ">
                         <span className="text-gray-400">
                             Copies
                         </span>
@@ -185,9 +218,10 @@ export default function BookCard({
                 </div>
 
 
-                {/* Button */}
+                {/* View Details Button */}
                 <button
                     type="button"
+                    onClick={handleViewDetails}
                     className="
                         mt-auto
                         w-full

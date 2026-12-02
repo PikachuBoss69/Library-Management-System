@@ -2,66 +2,53 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import { verifyOtp } from "../../api/auth.api";
+import { apiError } from "../../api/axios";
+import { useAuth } from "../../auth/AuthContext";
+import type { SessionUser } from "../../auth/session";
 
 export default function VerifyOtp() {
     const location = useLocation();
     const navigate = useNavigate();
+    const { completeStudentSignup } = useAuth();
 
-    const rollNumber = location.state?.rollNumber;
-
-    const [emailOtp, setEmailOtp] = useState("");
-    const [phoneOtp, setPhoneOtp] = useState("");
-
+    const rollNumber = location.state?.rollNumber as string | undefined;
+    const [emailOtp, setEmailOtp] = useState(location.state?.emailOtp || "");
+    const [phoneOtp, setPhoneOtp] = useState(location.state?.phoneOtp || "");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [account, setAccount] = useState<{
+        session: SessionUser;
+        temporaryPassword: string;
+    } | null>(null);
 
     async function handleVerification() {
         setError("");
 
-        // Make sure roll number exists
         if (!rollNumber) {
             setError("Registration information is missing. Please register again.");
             return;
         }
 
-        // Validate email OTP
-        if (emailOtp.length !== 6) {
-            setError("Please enter a valid 6-digit email OTP.");
-            return;
-        }
-
-        // Validate phone OTP
-        if (phoneOtp.length !== 6) {
-            setError("Please enter a valid 6-digit phone OTP.");
+        if (emailOtp.length !== 6 || phoneOtp.length !== 6) {
+            setError("Enter both 6-digit codes.");
             return;
         }
 
         setLoading(true);
-
         try {
-            const response = await verifyOtp(
-                rollNumber,
-                emailOtp,
-                phoneOtp
-            );
-
-            console.log(response);
-
-            // Verification successful
-            if (response.status === "Success") {
-                navigate("/login", {
-                    replace: true
-                });
-            } else {
-                setError(response.message);
-            }
-
-        } catch (error) {
-            console.error(error);
-
-            setError(
-                "Unable to verify OTP. Please check the codes and try again."
-            );
+            const response = await verifyOtp(rollNumber, emailOtp, phoneOtp);
+            setAccount({
+                temporaryPassword: response.temporaryPassword,
+                session: {
+                    id: response.user._id,
+                    userId: response.user.userId,
+                    role: response.user.role,
+                    rollNumber: response.user.rollNumber,
+                    isFirstLogin: true,
+                },
+            });
+        } catch (caught) {
+            setError(apiError(caught, "Unable to verify the codes."));
         } finally {
             setLoading(false);
         }
@@ -70,101 +57,72 @@ export default function VerifyOtp() {
     return (
         <AuthLayout
             title="Verify your account"
-            subtitle="Enter the verification codes sent to your registered email and phone"
+            subtitle="Email and SMS delivery is turned off on the server, so the codes from registration are filled in below."
         >
-            <div className="space-y-8">
-
-                {/* Email OTP */}
-                <div>
-                    <label
-                        htmlFor="emailOtp"
-                        className="block text-sm font-medium text-gray-700 mb-2"
-                    >
-                        Email OTP
-                    </label>
-
-                    <p className="text-sm text-gray-500 mb-3">
-                        Enter the 6-digit code sent to your university email.
-                    </p>
-
-                    <input
-                        id="emailOtp"
-                        name="emailOtp"
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        value={emailOtp}
-                        onChange={(event) =>
-                            setEmailOtp(
-                                event.target.value.replace(/\D/g, "")
-                            )
-                        }
-                        disabled={loading}
-                        placeholder="Enter email OTP"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-                    />
-                </div>
-
-                {/* Phone OTP */}
-                <div>
-                    <label
-                        htmlFor="phoneOtp"
-                        className="block text-sm font-medium text-gray-700 mb-2"
-                    >
-                        Phone OTP
-                    </label>
-
-                    <p className="text-sm text-gray-500 mb-3">
-                        Enter the 6-digit code sent to your registered phone.
-                    </p>
-
-                    <input
-                        id="phoneOtp"
-                        name="phoneOtp"
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        value={phoneOtp}
-                        onChange={(event) =>
-                            setPhoneOtp(
-                                event.target.value.replace(/\D/g, "")
-                            )
-                        }
-                        disabled={loading}
-                        placeholder="Enter phone OTP"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-                    />
-                </div>
-
-                {/* Error */}
-                {error && (
-                    <p className="text-sm text-red-600">
-                        {error}
-                    </p>
-                )}
-
-                {/* Verify */}
-                <button
-                    type="button"
-                    onClick={handleVerification}
-                    disabled={loading}
-                    className="w-full py-3 px-4 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    {loading ? "Verifying..." : "Verify Account"}
-                </button>
-
-                {/* Information */}
-                <p className="text-center text-sm text-gray-500">
-                    Didn't receive the code?{" "}
+            {account ? (
+                <div className="space-y-5">
+                    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
+                        <p>Account created.</p>
+                        <p className="mt-2">User id: <span className="font-medium">{account.session.userId}</span></p>
+                        <p>Temporary password: <span className="font-medium">{account.temporaryPassword}</span></p>
+                    </div>
                     <button
                         type="button"
-                        className="font-medium text-slate-900 hover:underline"
+                        className="w-full py-3 px-4 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800"
+                        onClick={() => {
+                            completeStudentSignup(account.session);
+                            navigate("/account/password", { replace: true });
+                        }}
                     >
-                        Resend OTP
+                        Choose a new password
                     </button>
-                </p>
+                </div>
+            ) : (
+                <div className="space-y-8">
+                    <div>
+                        <label htmlFor="emailOtp" className="block text-sm font-medium text-gray-700 mb-2">
+                            Email OTP
+                        </label>
+                        <input
+                            id="emailOtp"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={emailOtp}
+                            onChange={(event) => setEmailOtp(event.target.value.replace(/\D/g, ""))}
+                            disabled={loading}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-slate-900"
+                        />
+                    </div>
 
-            </div>
+                    <div>
+                        <label htmlFor="phoneOtp" className="block text-sm font-medium text-gray-700 mb-2">
+                            Phone OTP
+                        </label>
+                        <input
+                            id="phoneOtp"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={phoneOtp}
+                            onChange={(event) => setPhoneOtp(event.target.value.replace(/\D/g, ""))}
+                            disabled={loading}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-slate-900"
+                        />
+                    </div>
+
+                    {error && <p className="text-sm text-red-600">{error}</p>}
+
+                    <button
+                        type="button"
+                        onClick={handleVerification}
+                        disabled={loading}
+                        className="w-full py-3 px-4 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800 disabled:opacity-50"
+                    >
+                        {loading ? "Verifying..." : "Verify account"}
+                    </button>
+                </div>
+            )}
         </AuthLayout>
     );
 }

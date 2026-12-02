@@ -100,7 +100,7 @@ export async function changepassword(user : any, newPassword : string) : Promise
 
                 return ;
 }
-export async function verifyCredentials(rollNumber: string) : Promise<void>  {
+export async function verifyCredentials(rollNumber: string) : Promise<{ emailOtp: number; phoneOtp: number }>  {
     const student = await StudentRegistry.findOne({
         rollNumber,
     });
@@ -117,14 +117,14 @@ export async function verifyCredentials(rollNumber: string) : Promise<void>  {
         phoneOtp
     });
 
+    // Email and SMS delivery are disabled, so the caller returns these codes.
     // await sendEmailOtp(student.collegeEmail, emailOtp);
     // await sendPhoneOtp(student.phoneNumber, phoneOtp);
 
-
-    return ;
+    return { emailOtp, phoneOtp };
 }
 
-export async function verifyLibrarianOrAdminCredentials(employeId: string) : Promise<void>  {
+export async function verifyLibrarianOrAdminCredentials(employeId: string) : Promise<{ emailOtp: number; phoneOtp: number }>  {
     const employe = await StaffRegistry.findOne({
         employeId,
     });
@@ -141,13 +141,11 @@ export async function verifyLibrarianOrAdminCredentials(employeId: string) : Pro
         phoneOtp
     });
 
-    //TEMP_DISABLED: reason - these set of functions are not working correctly right now
-
+    // Email and SMS delivery are disabled, so the caller returns these codes.
     // await sendEmailOtp(employe.email, emailOtp);
     // await sendPhoneOtp(employe.phoneNumber, phoneOtp);
 
-
-    return ;
+    return { emailOtp, phoneOtp };
 }
 
 export async function countStudents(session?: ClientSession): Promise<number>{

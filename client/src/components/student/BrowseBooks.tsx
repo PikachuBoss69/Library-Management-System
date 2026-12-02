@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import BookCard from "../../components/student/BookCard";
 import {
@@ -14,7 +15,8 @@ export default function BrowseBooks() {
 
     const [totalPages, setTotalPages] = useState(1);
 
-    const [search, setSearch] = useState("");
+    const [params] = useSearchParams();
+    const [search, setSearch] = useState(params.get("search") ?? "");
     const [category, setCategory] = useState("");
 
     const [loading, setLoading] = useState(true);

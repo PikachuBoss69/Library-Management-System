@@ -19,13 +19,15 @@ export async function registerUser(req: Request, res: Response) : Promise<void> 
          throw new AppError("User already exists", 422);
     }
 
-    //Send Email and Phone OTP to the user for verification
-    await verifyCredentials(rollNumber);
+    //Send Email and Phone OTP to the user for verification.
+    // Delivery is disabled, so the codes are returned for the registration screen.
+    const otps = await verifyCredentials(rollNumber);
 
     res.status(200).json({
             message:"Otp send Successfully",
-            
             status: "Success",
+            emailOtp: String(otps.emailOtp),
+            phoneOtp: String(otps.phoneOtp),
         });
 
     }catch(error){
@@ -68,17 +70,23 @@ export async function loginUser(req: Request, res: Response): Promise<void> {
 
         const token = await generateToken(user);
 
-        res.cookie("token", token)
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax",
+        });
 
         res.status(200).json({
             status: "Success",
             message:"User LogIn Successfully",
             user: {
                 _id: user._id,
+                userId: user.userId,
                 rollNumber: user.rollNumber,
-                role: user.role
+                employeId: user.employeId,
+                role: user.role,
+                isFirstLogin: user.isFirstLogin,
             },
-            token
         });
         return ;
     }catch(error){
@@ -167,23 +175,24 @@ export async function verifyOtp(req: Request, res: Response): Promise<void> {
 
     res.cookie("token", token, {
     httpOnly: true,
-    secure: false, // Set to true if using HTTPS
-    sameSite: "strict",
+    secure: false,
+    sameSite: "lax",
     });
   
     
     res.status(201).json({
         message:"User Created Successfully",
         user: {
-            studentRegistryId: user._id,
+            _id: user._id,
+            userId: user.userId,
             rollNumber: user.rollNumber,
             role: user.role,
             isEmailVerified: true,
             isPhoneVerified: true,
             isFirstLogin: true,
         },
+        temporaryPassword: password,
         status: "Success",
-        token
     });
 
     return;
@@ -262,12 +271,13 @@ export async function registerUserLibrarianOrAdmin(req: Request, res: Response) 
          throw new AppError("User already exists", 422);
     }
 
-    //Send Email and Phone OTP to the user for verification
-    await verifyLibrarianOrAdminCredentials(employeId);
+    const otps = await verifyLibrarianOrAdminCredentials(employeId);
 
     res.status(200).json({
             message:"Otp send Successfully",
             status: "Success",
+            emailOtp: String(otps.emailOtp),
+            phoneOtp: String(otps.phoneOtp),
         });
 
     }catch(error){
@@ -334,28 +344,21 @@ export async function verifylibrarianOrAdminOtp(req: Request, res: Response): Pr
     // await sendPasswordEmail(user.userId, userEmail.email, password);
 
 
-    const token = await generateToken(user);
-
-
-    res.cookie("token", token, {
-    httpOnly: true,
-    secure: false, // Set to true if using HTTPS
-    sameSite: "strict",
-    });
-
-    
+    // The admin who created this account stays signed in.
+    // The new staff member signs in later with the temporary password.
     res.status(201).json({
         message:"User Created Successfully",
         user: {
-            studentRegistryId: user._id,
-            rollNumber: user.rollNumber,
+            _id: user._id,
+            userId: user.userId,
+            employeId: user.employeId,
             role: user.role,
             isEmailVerified: true,
             isPhoneVerified: true,
             isFirstLogin: true,
         },
+        temporaryPassword: password,
         status: "Success",
-        token
     });
 
     return;

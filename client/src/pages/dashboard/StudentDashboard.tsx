@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import StatCard from "../../components/student/StatCard";
 import BorrowedBookCard from "../../components/student/BorrowBookCard";
@@ -17,6 +18,9 @@ export default function Dashboard() {
 
     const [error, setError] =
         useState("");
+
+    const [query, setQuery] = useState("");
+    const navigate = useNavigate();
 
     // ONLY fetch data — no setState here
     async function fetchDashboard() {
@@ -196,11 +200,17 @@ export default function Dashboard() {
 
             {/* Search */}
             <section>
-
-                <div className="relative max-w-2xl">
-
+                <form
+                    className="relative max-w-2xl"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        navigate(`/student/books?search=${encodeURIComponent(query.trim())}`);
+                    }}
+                >
                     <input
                         type="text"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
                         placeholder="Search books by title, author or ISBN..."
                         className="w-full px-4 py-3 pl-11 bg-white border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
                     />
@@ -208,9 +218,7 @@ export default function Dashboard() {
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                         🔍
                     </span>
-
-                </div>
-
+                </form>
             </section>
 
 
@@ -255,12 +263,12 @@ export default function Dashboard() {
 
                     </div>
 
-                    <button
-                        type="button"
+                    <Link
+                        to="/student/borrow"
                         className="text-sm font-medium text-slate-900 hover:underline"
                     >
                         View all
-                    </button>
+                    </Link>
 
                 </div>
 
@@ -316,12 +324,12 @@ export default function Dashboard() {
 
                     </div>
 
-                    <button
-                        type="button"
+                    <Link
+                        to="/student/books"
                         className="text-sm font-medium text-slate-900 hover:underline"
                     >
                         View all
-                    </button>
+                    </Link>
 
                 </div>
 
@@ -342,8 +350,9 @@ export default function Dashboard() {
 
                         {dashboard.latestArrivals.map((book) => (
 
-                            <div
+                            <Link
                                 key={book.bookId}
+                                to={`/student/books/${book.bookId}`}
                                 className="bg-white border border-gray-200 rounded-xl overflow-hidden"
                             >
 
@@ -370,7 +379,7 @@ export default function Dashboard() {
 
                                 </div>
 
-                            </div>
+                            </Link>
 
                         ))}
 

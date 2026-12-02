@@ -9,11 +9,13 @@ export async function addNewBook(req: Request, res: Response): Promise<void>{
         const body = res.locals.validated.body;
        
         const book = await bookService.createBook(body);
+        const bookId = (book as { _id?: { toString(): string } })._id?.toString();
         
      
         res.status(200).json({
             message : "Book Created Successfully",
             book : {
+                _id : bookId,
                 title : book.title,
                 author : book.author, 
                 isbn : book.isbn, 

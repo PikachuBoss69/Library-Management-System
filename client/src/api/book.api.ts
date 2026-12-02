@@ -1,4 +1,4 @@
-import {api} from "./axios";
+import { api } from "./axios";
 
 export interface Book {
     _id: string;
@@ -6,9 +6,9 @@ export interface Book {
     author: string;
     isbn: string;
     category: string;
-    publicationYear: Date;
+    publicationYear: string;
     language: string;
-    description: string;
+    description?: string;
     totalCopies: number;
     availableCopies: number;
 }
@@ -16,9 +16,7 @@ export interface Book {
 export interface BookResponse {
     success: boolean;
     message: string;
-
     data: Book[];
-
     meta: {
         page: number;
         limit: number;
@@ -34,17 +32,59 @@ export interface BookQuery {
     category?: string;
 }
 
-export async function getAllBooks(
-    query: BookQuery
-): Promise<BookResponse> {
-    try {
-        const response = await api.get("/book", {
-            params: query,
-        });
+export interface BookInput {
+    title: string;
+    author: string;
+    isbn: string;
+    category: string;
+    publicationYear: string;
+    language: string;
+    description?: string;
+    totalCopies: number;
+}
 
-        return response.data;
-    } catch (error) {
-        console.error("Error fetching books:", error);
-        throw error;
-    }
+export async function getAllBooks(query: BookQuery): Promise<BookResponse> {
+    const response = await api.get("/book", {
+        params: {
+            page: query.page,
+            limit: query.limit,
+            ...(query.search ? { search: query.search } : {}),
+            ...(query.category ? { category: query.category } : {}),
+        },
+    });
+
+    return response.data;
+}
+
+export async function getBook(bookId: string): Promise<{
+    success: boolean;
+    message: string;
+    data: Book;
+}> {
+    const response = await api.get(`/book/${bookId}`);
+    return response.data;
+}
+
+export async function createBook(input: BookInput): Promise<{
+    status: string;
+    message: string;
+    book: Book;
+}> {
+    const response = await api.post("/book", input);
+    return response.data;
+}
+
+export async function updateBook(
+    bookId: string,
+    input: Partial<Omit<BookInput, "totalCopies">>
+): Promise<{ success: boolean; message: string; data: Book }> {
+    const response = await api.patch(`/book/${bookId}`, input);
+    return response.data;
+}
+
+export async function deleteBook(
+    bookId: string
+): Promise<{ success: boolean; message: string }> {
+    const response = await api.delete(`/book/${bookId}`);
+    return response.data;
 }

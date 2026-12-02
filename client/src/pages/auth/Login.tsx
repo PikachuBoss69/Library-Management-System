@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
-import { login } from "../../api/auth.api";
+import { apiError } from "../../api/axios";
+import { useAuth } from "../../auth/AuthContext";
+import { homePath } from "../../auth/session";
 
 export default function Login() {
     const navigate = useNavigate();
+    const { signIn } = useAuth();
 
     const [userId, setUserId] = useState("");
     const [password, setPassword] = useState("");
@@ -36,48 +39,16 @@ export default function Login() {
         setLoading(true);
 
         try {
-            const result = await login(
-                trimmedUserId,
-                password
-            );
+            const session = await signIn(trimmedUserId, password);
 
-            console.log("Login response:", result);
-
-            if (result.status === "Success") {
-                switch (result.user.role) {
-                    case "student":
-                        navigate("/student/dashboard", {
-                            replace: true,
-                        });
-                        break;
-
-                    case "librarian":
-                        navigate("/librarian/dashboard", {
-                            replace: true,
-                        });
-                        break;
-
-                    case "admin":
-                        navigate("/admin/dashboard", {
-                            replace: true,
-                        });
-                        break;
-
-                    default:
-                        setError("Invalid user role.");
-                }
-            } else {
-                setError(
-                    result.message || "Login failed. Please try again."
-                );
+            if (session.isFirstLogin) {
+                navigate("/account/password", { replace: true });
+                return;
             }
 
-        } catch (error) {
-            console.error("Login failed:", error);
-
-            setError(
-                "Unable to log in. Please check your credentials and try again."
-            );
+            navigate(homePath(session.role), { replace: true });
+        } catch (caught) {
+            setError(apiError(caught, "Unable to log in. Check the user id and password."));
         } finally {
             setLoading(false);
         }

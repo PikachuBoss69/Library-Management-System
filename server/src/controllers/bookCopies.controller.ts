@@ -43,10 +43,11 @@ export async function addBookCopies(req: Request<BookCopyParams>, res: Response)
     try{
         const body = res.locals.validated.body;
         const result = await bookCopyService.addBookCopies(body);
-        console.log("..............................2");
+        const copyId = (result as { _id?: { toString(): string } })._id?.toString();
         res.status(200).json({
-            message : "",
+            message : "Book copy added successfully",
             bookCopy : {
+                _id : copyId,
                 bookId : result.bookId,
                 accessionNumber : result.accessionNumber, 
                 status : result.status, 

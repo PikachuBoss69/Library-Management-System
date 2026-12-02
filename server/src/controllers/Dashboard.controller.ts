@@ -5,7 +5,7 @@ import * as dashboardService from '../services/dashboard.service';
 export async function getStudentDashboard(req : Request, res : Response, next : NextFunction): Promise<void> {
     try{
 
-        const userId = req.user!._id.toString();
+        const userId = req.user!.userId;
         
         const dashboard =
         await dashboardService
