@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Google Books sample</title>
   <style>
-    html, body, #viewer { height: 100%; margin: 0; }
+    html, body, #viewer, iframe { height: 100%; margin: 0; }
+    iframe { width: 100%; border: 0; }
     body { background: #f5f2e9; color: #384639; font: 1rem/1.5 system-ui, sans-serif; }
     #status { position: absolute; inset: 0; display: grid; place-content: center; padding: 1rem; margin: 0; text-align: center; background: #f5f2e9; }
     #status[hidden] { display: none; }
@@ -23,18 +24,23 @@
       status.textContent = message;
     }
     if (/^(?:\d{13}|\d{9}[\dX])$/i.test(isbn)) {
-      const loader = document.createElement("script");
-      loader.src = "https://www.google.com/books/jsapi.js";
-      loader.onerror = () => unavailable("The online sample service is unavailable.");
-      loader.onload = () => {
-        google.books.load();
-        google.books.setOnLoadCallback(() => {
-          const viewer = new google.books.DefaultViewer(document.getElementById("viewer"));
-          viewer.load("ISBN:" + isbn,
-            () => unavailable("This edition has no sample pages available here."),
-            () => { clearTimeout(timeout); status.hidden = true; });
-        });
+      window.showEdition = function (results) {
+        const edition = results["ISBN:" + isbn];
+        if (!edition?.embeddable || !edition.preview_url) {
+          unavailable("This edition has no sample pages available here.");
+          return;
+        }
+        const id = new URL(edition.preview_url).searchParams.get("id");
+        if (!id) { unavailable("The online sample service is unavailable."); return; }
+        const frame = document.createElement("iframe");
+        frame.title = "Google Books preview";
+        frame.src = "https://books.google.com/books?output=embed&printsec=frontcover&id=" + encodeURIComponent(id);
+        frame.onload = () => { clearTimeout(timeout); status.hidden = true; };
+        document.getElementById("viewer").append(frame);
       };
+      const loader = document.createElement("script");
+      loader.src = "https://books.google.com/books?jscmd=viewapi&bibkeys=ISBN:" + isbn + "&callback=showEdition";
+      loader.onerror = () => unavailable("The online sample service is unavailable.");
       document.head.append(loader);
     } else {
       unavailable("This edition has no recognised ISBN for an online preview.");
