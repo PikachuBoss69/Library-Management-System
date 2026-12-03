@@ -16,7 +16,7 @@
   <div id="viewer"></div>
   <p id="status" role="status">Opening sample pages…</p>
   <script>
-    const isbn = new URLSearchParams(location.search).get("isbn") || "";
+    const isbn = "__EDITION_ISBN__";
     const status = document.getElementById("status");
     const timeout = setTimeout(() => unavailable("The online sample service is unavailable."), 10000);
     function unavailable(message) {

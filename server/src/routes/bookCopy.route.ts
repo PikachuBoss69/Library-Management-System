@@ -3,7 +3,7 @@ import express from "express";
 import * as bookCopyController from "../controllers/bookCopies.controller";
 import * as bookCopyValidation from "../validators/bookCopy.validation";
 
-import { authMiddleware } from "../middleware/auth.middleware";
+import { authMiddleware, requireMember } from "../middleware/auth.middleware";
 import { authorizeMiddleware } from "../middleware/authorize.middleware";
 import { Roles } from "../constants/roles";
 import { validate } from "../middleware/ValidateRequest.middleware";
@@ -28,7 +28,7 @@ router.post(
 
 router.get(
     "/book/:bookId",
-    authMiddleware,
+    authMiddleware, requireMember,
     validate(bookCopyValidation.getBookCopiesSchema),
     bookCopyController.getCopiesByBookId
 );

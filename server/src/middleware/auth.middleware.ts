@@ -48,3 +48,11 @@ export async function authMiddleware(
         throw new AppError("Internal Server Error", 500);
     }
 }
+
+export function requireMember(req: Request, res: Response, next: NextFunction) {
+    res.set("Cache-Control", "private, no-store");
+    if (!req.user || req.user.isFirstLogin) {
+        return next(new AppError("Complete your account setup to access member services.", 403));
+    }
+    next();
+}

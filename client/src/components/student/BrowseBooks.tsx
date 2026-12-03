@@ -26,6 +26,7 @@ const CATEGORIES = [
 
 export default function BrowseBooks() {
     const { user } = useAuth();
+    const member = Boolean(user && !user.isFirstLogin);
     const canSeed = user?.role === "admin" || user?.role === "librarian";
 
     const [books, setBooks] = useState<Book[]>([]);
@@ -74,7 +75,7 @@ export default function BrowseBooks() {
 
     useEffect(() => {
         loadBooks(page, search, category);
-    }, [page, search, category]);
+    }, [page, search, category, member]);
 
     function handleSearch(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -110,8 +111,8 @@ export default function BrowseBooks() {
         setPage(pageNumber);
     }
 
-    const visibleBooks = onlyAvailable
-        ? books.filter((book) => book.availableCopies > 0)
+    const visibleBooks = member && onlyAvailable
+        ? books.filter((book) => (book.availableCopies ?? 0) > 0)
         : books;
 
     if (loading) return <LoadingBlock label="Loading the catalog…" />;
@@ -129,7 +130,7 @@ export default function BrowseBooks() {
                         Browse Books
                     </h1>
                     <p className="mt-1 text-sm text-[#6E675C]">
-                        Explore titles, preview editions, and check live copy availability.
+                        Browse the collection by title, author, or subject.
                     </p>
                 </div>
 
@@ -164,7 +165,7 @@ export default function BrowseBooks() {
                         />
                     </div>
 
-                    <button
+                    {member && <button
                         type="button"
                         onClick={() => setOnlyAvailable((prev) => !prev)}
                         className={`px-4 py-2.5 rounded-xl text-sm font-medium border transition cursor-pointer ${
@@ -174,7 +175,7 @@ export default function BrowseBooks() {
                         }`}
                     >
                         {onlyAvailable ? "✓ Available only" : "Available only"}
-                    </button>
+                    </button>}
 
                     <button type="submit" className={buttonClass}>
                         Search

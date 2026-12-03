@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { Request, Response } from "express";
 import { AppError } from "../utils/AppError";
 import * as bookService from "../services/book.service";
@@ -42,7 +44,7 @@ export async function getBookDetails(_req: Request<BookParams>, res: Response): 
     try {
         const { bookId } = res.locals.validated.params;
 
-        const book = await bookService.getBookById(bookId);
+        const book = await bookService.getBookById(bookId, undefined, !_req.user);
 
         res.status(200).json({
             success: true,
@@ -94,7 +96,7 @@ export async function getAllBook(_req: Request, res: Response): Promise<void> {
     try {
         const query = res.locals.validated.query;
 
-        const result = await bookService.getAllBooks(query);
+        const result = await bookService.getAllBooks(query, undefined, !_req.user);
 
         res.status(200).json({
             success: true,
@@ -126,4 +128,11 @@ export async function seedBooks(_req: Request, res: Response): Promise<void> {
         if (error instanceof AppError) throw error;
         throw new AppError("Internal Server Error", 500);
     }
+}
+export async function getReader(_req: Request, res: Response): Promise<void> {
+    const book = await bookService.getBookById(res.locals.validated.params.bookId);
+    const isbn = book.isbn.replace(/[^0-9X]/gi, "").toUpperCase();
+    const template = await readFile(join(__dirname, "../../assets/book-reader.html"), "utf8");
+    res.set("Content-Security-Policy", "sandbox allow-scripts allow-forms allow-popups; frame-ancestors 'self'");
+    res.type("html").send(template.replace("__EDITION_ISBN__", isbn));
 }

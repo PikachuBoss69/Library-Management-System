@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import { apiError } from "../../api/axios";
 import { useAuth } from "../../auth/AuthContext";
 import { buttonClass, inputClass } from "../../components/ui/Feedback";
 
 export default function Login() {
+    const location = useLocation();
+    const intended = location.state?.from?.pathname;
+    const returnTo = typeof intended === "string" && /^\/books\/[a-f\d]{24}\/preview$/i.test(intended) ? intended : "/";
     const navigate = useNavigate();
     const { signIn } = useAuth();
 
@@ -39,11 +42,11 @@ export default function Login() {
             const session = await signIn(trimmedUserId, password);
 
             if (session.isFirstLogin) {
-                navigate("/account/password", { replace: true });
+                navigate("/account/password", { replace: true, state: { returnTo } });
                 return;
             }
 
-            navigate("/", { replace: true });
+            navigate(returnTo, { replace: true });
         } catch (caught) {
             setError(apiError(caught, "Unable to log in. Check the user id and password."));
         } finally {

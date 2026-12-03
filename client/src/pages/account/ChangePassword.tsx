@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import { Notice, buttonClass, inputClass } from "../../components/ui/Feedback";
 import { changePassword } from "../../api/auth.api";
@@ -9,6 +9,7 @@ import { homePath } from "../../auth/session";
 
 export default function ChangePassword() {
     const { user, markPasswordChanged, signOut } = useAuth();
+    const returnTo = useLocation().state?.returnTo;
     const navigate = useNavigate();
 
     const [newPassword, setNewPassword] = useState("");
@@ -39,7 +40,7 @@ export default function ChangePassword() {
             }
 
             markPasswordChanged();
-            navigate(user ? homePath(user.role) : "/login", { replace: true });
+            navigate(typeof returnTo === "string" && /^\/books\/[a-f\d]{24}\/preview$/i.test(returnTo) ? returnTo : user ? homePath(user.role) : "/login", { replace: true });
         } catch (caught) {
             setError(apiError(caught, "Unable to change password."));
         } finally {

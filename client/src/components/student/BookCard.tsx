@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Book } from "../../api/book.api";
+import { useAuth } from "../../auth/AuthContext";
 import BookCover from "../ui/BookCover";
 
 interface BookCardProps {
@@ -8,7 +9,9 @@ interface BookCardProps {
 
 export default function BookCard({ book }: BookCardProps) {
 
-    const isAvailable = book.availableCopies > 0;
+    const { user } = useAuth();
+    const showHoldings = user && !user.isFirstLogin && book.availableCopies !== undefined;
+    const isAvailable = (book.availableCopies ?? 0) > 0;
     const year = new Date(book.publicationYear).getFullYear();
 
     return (
@@ -27,7 +30,7 @@ export default function BookCard({ book }: BookCardProps) {
                     compact
                 />
 
-                <span
+                {showHoldings && <span
                     className={`absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm backdrop-blur-sm ${
                         isAvailable
                             ? "bg-emerald-900/85 text-emerald-50"
@@ -37,7 +40,7 @@ export default function BookCard({ book }: BookCardProps) {
                     {isAvailable
                         ? `${book.availableCopies} available`
                         : "Checked out"}
-                </span>
+                </span>}
             </div>
 
             {/* Book Information */}
@@ -59,9 +62,9 @@ export default function BookCard({ book }: BookCardProps) {
 
                 <div className="mt-auto pt-3.5 border-t border-[#F0EAE0] flex items-center justify-between text-xs text-[#787064]">
                     <span>{book.language}</span>
-                    <span>
+                    {showHoldings && <span>
                         {book.availableCopies} / {book.totalCopies} copies
-                    </span>
+                    </span>}
                 </div>
             </div>
         </Link>

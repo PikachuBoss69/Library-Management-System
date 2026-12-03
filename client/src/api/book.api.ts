@@ -1,3 +1,4 @@
+import { readSession } from "../auth/session";
 import { api } from "./axios";
 
 export interface Book {
@@ -10,8 +11,8 @@ export interface Book {
     language: string;
     description?: string;
     coverImage?: string;
-    totalCopies: number;
-    availableCopies: number;
+    totalCopies?: number;
+    availableCopies?: number;
 }
 
 export interface BookResponse {
@@ -45,8 +46,13 @@ export interface BookInput {
     totalCopies: number;
 }
 
+function cataloguePath() {
+    const user = readSession();
+    return user && !user.isFirstLogin ? "/book/member" : "/book";
+}
+
 export async function getAllBooks(query: BookQuery): Promise<BookResponse> {
-    const response = await api.get("/book", {
+    const response = await api.get(cataloguePath(), {
         params: {
             page: query.page,
             limit: query.limit,
@@ -63,7 +69,7 @@ export async function getBook(bookId: string): Promise<{
     message: string;
     data: Book;
 }> {
-    const response = await api.get(`/book/${bookId}`);
+    const response = await api.get(`${cataloguePath()}/${bookId}`);
     return response.data;
 }
 

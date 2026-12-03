@@ -3,7 +3,7 @@ import express from "express";
 import * as bookManagementController from "../controllers/bookManagement.controller";
 import * as bookValidation from "../validators/book.validation";
 
-import { authMiddleware } from "../middleware/auth.middleware";
+import { authMiddleware, requireMember } from "../middleware/auth.middleware";
 import { authorizeMiddleware } from "../middleware/authorize.middleware";
 import { Roles } from "../constants/roles";
 import { validate } from "../middleware/ValidateRequest.middleware";
@@ -30,6 +30,10 @@ router.get(
     validate(bookValidation.getAllBooksSchema),
     bookManagementController.getAllBook
 );
+
+router.get("/member", authMiddleware, requireMember, validate(bookValidation.getAllBooksSchema), bookManagementController.getAllBook);
+router.get("/member/:bookId", authMiddleware, requireMember, validate(bookValidation.getBookSchema), bookManagementController.getBookDetails);
+router.get("/:bookId/reader", authMiddleware, requireMember, validate(bookValidation.getBookSchema), bookManagementController.getReader);
 
 router.get(
     "/:bookId",

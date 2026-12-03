@@ -65,7 +65,9 @@ function App() {
                 <Route index element={<LibraryHome />} />
                 <Route path="books" element={<BrowseBooks />} />
                 <Route path="books/:bookId" element={<BookDetails />} />
-                <Route path="books/:bookId/preview" element={<BookDetails preview />} />
+                <Route element={<RequireAuth />}>
+                    <Route path="books/:bookId/preview" element={<BookDetails preview />} />
+                </Route>
             </Route>
             <Route element={<GuestOnly />}>
                 <Route path="/register" element={<Register />} />

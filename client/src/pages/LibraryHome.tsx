@@ -27,7 +27,7 @@ export default function LibraryHome() {
                 <h1><Link to={`/books/${lead._id}`}>{lead.title}</Link></h1>
                 <p className="edition-byline">{lead.author}</p>
                 {lead.description && <p className="lead-description">{lead.description}</p>}
-                <Link className="ink-link" to={`/books/${lead._id}/preview`}>Preview this book</Link>
+                <Link className="ink-link" to={`/books/${lead._id}`}>About this book</Link>
             </div>
             <Link className="lead-display" to={`/books/${lead._id}`} aria-label={`Open ${lead.title}`}>
                 <div className="lead-cover"><BookCover {...lead} className="h-full w-full" /></div>

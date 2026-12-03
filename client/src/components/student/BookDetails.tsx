@@ -23,6 +23,7 @@ function Edition({ id, preview }: { id: string; preview: boolean }) {
     const [selectedId, setSelectedId] = useState("");
     const [notice, setNotice] = useState("");
     const [version, setVersion] = useState(0);
+    const member = Boolean(user && !user.isFirstLogin);
     const canManage = !user?.isFirstLogin && (user?.role === "librarian" || user?.role === "admin");
     const refresh = () => setVersion(n => n + 1);
     useEffect(() => {
@@ -46,11 +47,11 @@ function Edition({ id, preview }: { id: string; preview: boolean }) {
                 <h1>{book.title}</h1><p className="edition-byline">{book.author}</p>
                 <p className="edition-description">{book.description || "A description for this edition has yet to be added."}</p>
                 <p className="edition-meta">{new Date(book.publicationYear).getFullYear()} · {book.language} · ISBN {book.isbn}</p>
-                <Link className={buttonClass} to={preview ? base : base + "/preview"}>{preview ? "Back to edition" : "Read preview"}</Link>
+                <Link className={buttonClass} to={preview ? base : base + "/preview"}>{preview ? "Back to edition" : member ? "Read preview" : "Sign in for previews and availability"}</Link>
             </div>
         </header>
-        {preview && <SampleReader key={book.isbn} isbn={book.isbn} title={book.title} />}
-        <section className="holdings"><h2>In the library</h2>
+        {member && preview && <SampleReader bookId={id} key={book.isbn} isbn={book.isbn} title={book.title} />}
+        {member && <section className="holdings"><h2>In the library</h2>
             <p>{book.availableCopies} of {book.totalCopies} copies available</p>
             {notice && <p role="status" className="issue-notice">{notice}</p>}
             {copyError && <ErrorBlock message={copyError} onRetry={refresh} />}
@@ -59,10 +60,10 @@ function Edition({ id, preview }: { id: string; preview: boolean }) {
                 {canManage && copy.status === "available" && !selected && <button onClick={() => { setNotice(""); setSelectedId(copy._id); }}>Issue this copy</button>}
                 {canManage && selected?._id === copy._id && <IssueCopyForm copy={copy} onCancel={() => setSelectedId("")} onCheck={refresh} onIssued={borrower => {
                     setSelectedId(""); setCopies(items => items.map(item => item._id === copy._id ? { ...item, status: "borrowed" } : item));
-                    setBook({ ...book, availableCopies: Math.max(0, book.availableCopies - 1) });
+                    setBook({ ...book, availableCopies: Math.max(0, (book.availableCopies ?? 1) - 1) });
                     setNotice(`Issued ${copy.accessionNumber} to ${borrower}.`); refresh();
                 }} />}
             </div>)}
-        </section>
+        </section>}
     </article>;
 }

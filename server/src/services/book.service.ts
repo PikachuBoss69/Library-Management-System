@@ -359,11 +359,14 @@ export async function createBook(
     }
 }
 
+const publicBookFields = "title author isbn category publicationYear language description coverImage";
+
 export async function getBookById(
     bookId: string,
-    session?: ClientSession
+    session?: ClientSession,
+    publicOnly = false
 ): Promise<IBook> {
-    const book = await BookModel.findById(bookId).session(session ?? null);
+    const book = await BookModel.findById(bookId).select(publicOnly ? publicBookFields : "").session(session ?? null);
 
     if (!book) {
         throw new AppError("Book not found", 404);
@@ -449,7 +452,8 @@ export async function deleteBook(
 
 export async function getAllBooks(
     query: BookQuery,
-    session?: ClientSession
+    session?: ClientSession,
+    publicOnly = false
 ): Promise<GetAllBooksResponse> {
     const {
         page = "1",
@@ -478,7 +482,7 @@ export async function getAllBooks(
     }
 
     const [books, total] = await Promise.all([
-        BookModel.find(filter)
+        BookModel.find(filter).select(publicOnly ? publicBookFields : "")
             .session(session ?? null)
             .skip((pageNumber - 1) * limitNumber)
             .limit(limitNumber)
